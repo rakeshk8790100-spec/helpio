@@ -14,8 +14,8 @@ const ComingSoon = ({ kind, path, onHome }: Props) => {
     <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
       <Icon size={36} className="text-indigo-400" />
       <span className="text-base font-semibold text-slate-900">{kind === 'soon' ? 'Coming soon' : "This page doesn't exist"}</span>
-      <span className="font-mono text-xs text-slate-400">{path}</span>
-      <button type="button" onClick={onHome} className="text-sm font-medium text-indigo-600 active:scale-95">
+      <span className="font-mono text-footnote text-slate-400">{path}</span>
+      <button type="button" onClick={onHome} className="text-subhead font-medium text-indigo-600 active:opacity-60">
         Back to home
       </button>
     </div>

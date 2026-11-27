@@ -51,9 +51,17 @@ export interface ProfileLayoutProps {
   password: FormSheet<PasswordFormValues>;
   /** Customers only */
   addresses: WithStatus<{
-    items: { address: Address; onEdit: () => void; onMakeDefault: () => void; onDelete: () => void }[];
+    /** Tapping an address opens its action sheet (`menu`) */
+    items: { address: Address; onOpen: () => void }[];
     max: number;
     onAdd: () => void;
+    /** The open action sheet: an address's actions, or confirming its removal */
+    menu: {
+      title: string;
+      message?: string;
+      actions: { label: string; destructive?: boolean; onPress: () => void }[];
+      onClose: () => void;
+    } | null;
   }> | null;
   /** Customers only: e.g. "3 of 8 picked"; opens the favourites popup to edit */
   favorites: { hint: string; onOpen: () => void } | null;

@@ -1,7 +1,7 @@
-import { Alert, Button, Collapse, Image, Input, Modal, Skeleton } from 'antd';
+import { Button, Collapse, Image, Input, Skeleton } from 'antd';
 import { Camera, CircleCheck, History, RotateCcw, ShieldCheck, Timer } from 'lucide-react';
 import { MilestoneTracker, PhotoPicker } from '@/components/common';
-import { AlertBanner, ChipSelect, SectionHeader, StatusBadge } from '@/components/ui';
+import { AlertBanner, ChipSelect, SectionHeader, Sheet, StatusBadge } from '@/components/ui';
 import { formatINR } from '@/lib/utils';
 import type { JobProgressProps, StageAttempt, StageReviewProps, StageSubmitProps } from '@/pages/jobs/types/jobs.dto';
 
@@ -29,28 +29,28 @@ const AttemptPhotos = ({ attempt }: { attempt: StageAttempt }) => (
 const Attempt = ({ attempt }: { attempt: StageAttempt }) => (
   <div className="flex flex-col gap-2">
     <AttemptPhotos attempt={attempt} />
-    <div className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{attempt.note}</div>
-    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+    <div className="whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-subhead text-slate-700">{attempt.note}</div>
+    <div className="flex flex-wrap items-center gap-2 text-caption text-slate-500">
       <span>{attempt.submittedLabel}</span>
       <StatusBadge label={attempt.review.label} tone={attempt.review.tone} />
     </div>
     {attempt.review.note && (
-      <div className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">"{attempt.review.note}"</div>
+      <div className="rounded-xl bg-red-50 px-3 py-2 text-footnote text-red-700">"{attempt.review.note}"</div>
     )}
   </div>
 );
 
 const SubmitCard = ({ s }: { s: StageSubmitProps }) => (
   <section className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+    <div className="flex items-center gap-2 text-subhead font-semibold text-slate-900">
       <Camera size={16} className="text-indigo-600" />
       Send your {s.percent}% update
     </div>
-    <div className="mt-1 text-xs text-slate-500">
+    <div className="mt-1 text-footnote text-slate-500">
       Add photos of the finished part and a short note. The customer approves it before the next stage opens.
     </div>
     {s.changesNote && (
-      <div role="status" className="mt-3 flex gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+      <div role="status" className="mt-3 flex gap-2 rounded-xl bg-red-50 px-3 py-2 text-footnote text-red-700">
         <RotateCcw size={14} className="mt-0.5 shrink-0" />
         <span>
           <span className="font-semibold">Customer asked for changes: </span>"{s.changesNote}"
@@ -69,7 +69,11 @@ const SubmitCard = ({ s }: { s: StageSubmitProps }) => (
       className="!mt-3"
       aria-label="Note for the customer"
     />
-    {s.error && <Alert type="error" showIcon title={s.error} className="!mt-3" />}
+    {s.error && (
+      <div className="mt-3">
+        <AlertBanner message={s.error} />
+      </div>
+    )}
     <Button type="primary" size="large" block loading={s.submitting} onClick={s.onSubmit} className="!mt-3">
       Ask for approval
     </Button>
@@ -79,12 +83,12 @@ const SubmitCard = ({ s }: { s: StageSubmitProps }) => (
 const ReviewCard = ({ r }: { r: StageReviewProps }) => (
   <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
     <div className="flex items-center justify-between gap-2">
-      <span className="text-sm font-semibold text-slate-900">
+      <span className="text-subhead font-semibold text-slate-900">
         {r.proName} finished {r.percent}%
       </span>
       <StatusBadge label="Needs your approval" tone="warning" />
     </div>
-    <div className="mt-1 text-xs text-slate-600">
+    <div className="mt-1 text-footnote text-slate-600">
       Check the photos. Approving confirms this {r.percent}% of the work ({formatINR(r.amount)} of the quote).
     </div>
     <div className="mt-3">
@@ -98,29 +102,38 @@ const ReviewCard = ({ r }: { r: StageReviewProps }) => (
         Approve
       </Button>
     </div>
-    <Modal
+    <Sheet
       open={r.changes.open}
-      title={`What should ${r.proName} change?`}
-      okText="Send back"
-      onOk={r.changes.onSend}
-      confirmLoading={r.changes.sending}
-      onCancel={r.changes.onCancel}
-      destroyOnHidden
+      onClose={r.changes.onCancel}
+      title="Ask for changes"
+      leading={{ label: 'Cancel', onPress: r.changes.onCancel }}
+      footer={
+        <div className="flex flex-col gap-2">
+          {r.changes.error && <AlertBanner message={r.changes.error} />}
+          <Button type="primary" size="large" block loading={r.changes.sending} onClick={r.changes.onSend}>
+            Send back to {r.proName}
+          </Button>
+        </div>
+      }
     >
-      <div className="text-xs text-slate-500">
-        Be specific, so they know exactly what to fix. They'll send new photos for this stage.
+      <div className="flex flex-col gap-3">
+        <p className="px-1 text-subhead text-slate-500">
+          What should {r.proName} change? Be specific: they'll send new photos for this stage.
+        </p>
+        <div className="rounded-2xl bg-white px-4 py-3">
+          <Input.TextArea
+            variant="borderless"
+            value={r.changes.reason}
+            onChange={(e) => r.changes.onReasonChange(e.target.value)}
+            autoSize={{ minRows: 4, maxRows: 8 }}
+            maxLength={1000}
+            placeholder="e.g. The sink still has stains near the drain."
+            aria-label="What needs to change"
+            className="!px-0"
+          />
+        </div>
       </div>
-      <Input.TextArea
-        value={r.changes.reason}
-        onChange={(e) => r.changes.onReasonChange(e.target.value)}
-        rows={4}
-        maxLength={1000}
-        placeholder="e.g. The sink still has stains near the drain."
-        className="!mt-3"
-        aria-label="What needs to change"
-      />
-      {r.changes.error && <Alert type="error" showIcon title={r.changes.error} className="!mt-3" />}
-    </Modal>
+    </Sheet>
   </section>
 );
 
@@ -133,7 +146,7 @@ const JobProgressBlock = ({ progress: p }: { progress: JobProgressProps }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-2xl border border-slate-100 p-4 shadow-sm">
+      <section className="rounded-2xl bg-white p-4">
         <div className="flex items-center justify-between">
           <span className="text-base font-semibold text-slate-900">Progress</span>
           <span className="text-lg font-bold text-slate-900">{p.progressPct}%</span>
@@ -141,9 +154,9 @@ const JobProgressBlock = ({ progress: p }: { progress: JobProgressProps }) => {
         <div className="mt-3">
           <MilestoneTracker stages={p.tracker} />
         </div>
-        <div className="mt-3 text-xs text-slate-500">{p.earnedLabel}</div>
+        <div className="mt-3 text-footnote text-slate-500">{p.earnedLabel}</div>
         {p.scheduleLabel && (
-          <div className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+          <div className="mt-1 flex items-center gap-1 text-footnote text-slate-500">
             <Timer size={12} className="shrink-0" />
             {p.scheduleLabel}
           </div>
@@ -151,16 +164,16 @@ const JobProgressBlock = ({ progress: p }: { progress: JobProgressProps }) => {
         {p.currentTiming && (
           <div
             role="status"
-            className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${
+            className={`mt-3 rounded-xl px-3 py-2 text-subhead font-semibold ${
               p.currentTiming.late ? 'bg-red-50 text-red-700' : 'bg-indigo-50 text-indigo-800'
             }`}
           >
             {p.currentTiming.text}
           </div>
         )}
-        {p.headline && <div className="mt-2 text-sm text-slate-700">{p.headline}</div>}
-        {p.fixingLabel && <div className="mt-1 text-xs font-medium text-amber-700">{p.fixingLabel}</div>}
-        <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+        {p.headline && <div className="mt-2 text-subhead text-slate-700">{p.headline}</div>}
+        {p.fixingLabel && <div className="mt-1 text-footnote font-medium text-amber-700">{p.fixingLabel}</div>}
+        <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-caption text-slate-500">
           <ShieldCheck size={14} className="mt-px shrink-0 text-emerald-600" />
           Every update has photos and is approved by the customer. Both of you see the same history.
         </div>
@@ -168,11 +181,11 @@ const JobProgressBlock = ({ progress: p }: { progress: JobProgressProps }) => {
 
       {p.setEstimate && (
         <section className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <div className="flex items-center gap-2 text-subhead font-semibold text-slate-900">
             <Timer size={16} className="text-indigo-600" />
             How long will the whole job take?
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-footnote text-slate-500">
             Each 25% gets a quarter of this time, counted from when you started. The customer sees the same targets.
           </div>
           <div className="mt-3">
@@ -202,21 +215,21 @@ const JobProgressBlock = ({ progress: p }: { progress: JobProgressProps }) => {
               key: String(s.stage),
               label: (
                 <span className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-slate-900">{s.title}</span>
+                  <span className="text-subhead font-medium text-slate-900">{s.title}</span>
                   <StatusBadge label={s.badge.label} tone={s.badge.tone} />
                 </span>
               ),
               children: (
                 <div className="flex flex-col gap-4">
                   {(s.timing || s.fixingLabel) && (
-                    <div className="flex flex-col gap-0.5 text-xs">
+                    <div className="flex flex-col gap-0.5 text-footnote">
                       {s.timing && <span className={s.timing.late ? 'font-medium text-red-600' : 'text-slate-500'}>{s.timing.text}</span>}
                       {s.fixingLabel && <span className="font-medium text-amber-700">{s.fixingLabel}</span>}
                     </div>
                   )}
                   {[...s.attempts].reverse().map((attempt, index) => (
                     <div key={attempt.id} className={index > 0 ? 'border-t border-slate-100 pt-4' : ''}>
-                      {index === 1 && <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Earlier</div>}
+                      {index === 1 && <div className="mb-2 text-caption font-semibold uppercase tracking-wider text-slate-400">Earlier</div>}
                       <Attempt attempt={attempt} />
                     </div>
                   ))}
@@ -240,9 +253,9 @@ const JobProgressBlock = ({ progress: p }: { progress: JobProgressProps }) => {
                   {index < p.timeline.length - 1 && <span className="w-px flex-1 bg-slate-200" />}
                 </div>
                 <div className="min-w-0 flex-1 pb-4">
-                  <div className="text-sm text-slate-800">{item.text}</div>
-                  {item.detail && <div className="mt-0.5 text-xs text-slate-500">"{item.detail}"</div>}
-                  <div className="mt-0.5 text-[11px] text-slate-400">{item.time}</div>
+                  <div className="text-subhead text-slate-800">{item.text}</div>
+                  {item.detail && <div className="mt-0.5 text-footnote text-slate-500">"{item.detail}"</div>}
+                  <div className="mt-0.5 text-caption text-slate-400">{item.time}</div>
                 </div>
               </li>
             ))}

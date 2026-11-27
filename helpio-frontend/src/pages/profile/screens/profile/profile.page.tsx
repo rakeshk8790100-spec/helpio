@@ -5,7 +5,7 @@ import { ProfileLayout } from '@/clients';
 import { useChangePasswordMutation, useGetSkillCatalogQuery, useLogoutMutation, useRemoveAvatarMutation, useUpdateMeMutation, useUploadAvatarMutation, useGetAddressesQuery } from '@/common/CommonApi';
 import type { Address, AuthUser } from '@/common/CommonDto';
 import { UserRole } from '@/common/CommonEnum';
-import { ROLE_LABEL } from '@/common/CommonLabels';
+import { ADDRESS_LABEL, ROLE_LABEL } from '@/common/CommonLabels';
 import { PageSkeleton } from '@/components/ui';
 import SuspenseWrapper from '@/components/wrapper/SuspenseWrapper';
 import { RouterKeys, toPath } from '@/config/router/RouterKeys';
@@ -56,6 +56,8 @@ const useProfile = (user: AuthUser) => {
   const [sheet, setSheet] = useState<Sheet>(null);
   const [sheetError, setSheetError] = useState<string>();
   const [editingAddress, setEditingAddress] = useState<EditingAddress>(undefined);
+  // The address whose action sheet is open, and whether it's asking to confirm removal
+  const [addressMenu, setAddressMenu] = useState<{ id: string; confirmRemove: boolean } | null>(null);
 
   const open = (name: Sheet) => () => {
     setSheetError(undefined);
@@ -146,13 +148,54 @@ const useProfile = (user: AuthUser) => {
               status: 'ready',
               max: MAX_ADDRESSES,
               onAdd: () => setEditingAddress(null),
-              items: addresses.data.map((address) => ({
-                address,
-                onEdit: () => setEditingAddress(address),
-                onMakeDefault: () =>
-                  void quietly(() => updateAddress({ id: address.id, isDefault: true }).unwrap(), 'Default address updated.'),
-                onDelete: () => void quietly(() => deleteAddress(address.id).unwrap(), 'Address removed.'),
-              })),
+              items: addresses.data.map((address) => ({ address, onOpen: () => setAddressMenu({ id: address.id, confirmRemove: false }) })),
+              menu: (() => {
+                const address = addressMenu && addresses.data.find((a) => a.id === addressMenu.id);
+                if (!addressMenu || !address) return null;
+                const close = () => setAddressMenu(null);
+                const name = `${ADDRESS_LABEL[address.label]} · ${address.areaName}`;
+                return addressMenu.confirmRemove
+                  ? {
+                      title: 'Remove this address?',
+                      message: name,
+                      actions: [
+                        {
+                          label: 'Remove address',
+                          destructive: true,
+                          onPress: () => {
+                            close();
+                            void quietly(() => deleteAddress(address.id).unwrap(), 'Address removed.');
+                          },
+                        },
+                      ],
+                      onClose: close,
+                    }
+                  : {
+                      title: name,
+                      actions: [
+                        {
+                          label: 'Edit',
+                          onPress: () => {
+                            close();
+                            setEditingAddress(address);
+                          },
+                        },
+                        ...(address.isDefault
+                          ? []
+                          : [
+                              {
+                                label: 'Make default',
+                                onPress: () => {
+                                  close();
+                                  void quietly(() => updateAddress({ id: address.id, isDefault: true }).unwrap(), 'Default address updated.');
+                                },
+                              },
+                            ]),
+                        { label: 'Remove', destructive: true, onPress: () => setAddressMenu({ id: address.id, confirmRemove: true }) },
+                      ],
+                      onClose: close,
+                    };
+              })(),
             },
     favorites: isProvider
       ? null

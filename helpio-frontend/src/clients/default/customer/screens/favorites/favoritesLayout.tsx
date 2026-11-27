@@ -1,36 +1,45 @@
-import { Alert, Button, Modal, Select, Skeleton } from 'antd';
+import { Button, Select, Skeleton } from 'antd';
 import { Clock, Heart, Lock, Plus, Search, X } from 'lucide-react';
-import { AlertBanner, Chip, ProgressBar } from '@/components/ui';
+import { AlertBanner, Chip, ProgressBar, Sheet } from '@/components/ui';
 import type { FavoritesModalLayoutProps } from '@/pages/customer/screens/favorites/types/favorites.dto';
 
 const ADD_VALUE = '__add__';
 
-const sectionTitle = 'mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500';
+const sectionTitle = 'mb-2 text-footnote font-medium uppercase tracking-wide text-slate-500';
 
 /**
  * "Choose your favourite services": tap a suggestion, search the catalog, or type one it lacks.
  * Your home then shows them, with pros who offer them.
  */
 const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
-  <Modal
+  <Sheet
     open
-    centered
-    width={440}
-    onCancel={p.onClose}
-    title={null}
-    footer={null}
-    maskClosable={false}
-    styles={{ body: { maxHeight: '80dvh', display: 'flex', flexDirection: 'column' } }}
+    onClose={p.onClose}
+    tall
+    surface="white"
+    footer={
+      <div className="flex flex-col gap-2">
+        {p.error && <AlertBanner message={p.error} />}
+        <div className="grid grid-cols-2 gap-2">
+          <Button size="large" onClick={p.onClose} loading={p.skipping} disabled={p.saving}>
+            {p.mode === 'add' ? 'Skip for now' : 'Cancel'}
+          </Button>
+          <Button type="primary" size="large" onClick={p.onSave} loading={p.saving} disabled={!p.canSave || p.skipping}>
+            Save
+          </Button>
+        </div>
+      </div>
+    }
   >
-    <div className="flex items-start gap-3 pr-6">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
-        <Heart size={20} />
+    <div className="flex items-start gap-3">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500 text-white">
+        <Heart size={22} />
       </span>
       <div>
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-title3 text-slate-900">
           {p.mode === 'add' ? 'Choose your favourite services' : 'Your favourite services'}
         </h2>
-        <div className="mt-0.5 text-xs text-slate-500">
+        <div className="mt-0.5 text-footnote text-slate-500">
           {p.mode === 'add'
             ? "Pick up to 8 services you use often. They'll show on your home screen, with pros who offer them."
             : 'Pick up to 8. Your home screen shows them, with pros who offer them.'}
@@ -39,7 +48,7 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
     </div>
 
     <div className="mt-4" aria-live="polite">
-      <div className="mb-1.5 flex items-center justify-between text-xs">
+      <div className="mb-1.5 flex items-center justify-between text-footnote">
         <span className="font-semibold text-slate-800">
           {p.progress.picked} of {p.progress.total} picked
         </span>
@@ -64,7 +73,7 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
             showSearch={{ searchValue: p.search, onSearch: p.onSearch, filterOption: false, autoClearSearchValue: true }}
             listHeight={260}
             notFoundContent={
-              <div className="px-1 py-2 text-xs text-slate-500">
+              <div className="px-1 py-2 text-footnote text-slate-500">
                 {p.search.trim().length < 2 ? 'Keep typing…' : 'Already picked'}
               </div>
             }
@@ -94,7 +103,7 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
               else if (value) p.onPick(value);
             }}
           />
-          <p className="mt-1.5 text-[11px] text-slate-500">
+          <p className="mt-1.5 text-caption text-slate-500">
             Can&rsquo;t find it? Type its name and tap <span className="font-semibold text-indigo-600">Add</span>.
           </p>
         </>
@@ -109,7 +118,7 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
             {p.chosen.map((c) => (
               <li
                 key={c.key}
-                className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-3 text-xs font-medium ${
+                className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-3 text-footnote font-medium ${
                   c.locked
                     ? 'border-slate-200 bg-slate-50 pr-3 text-slate-500'
                     : 'border-indigo-600 bg-indigo-50 pr-1.5 text-indigo-700'
@@ -119,10 +128,10 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
                 {c.label}
                 {c.requested && (
                   <span
-                    className="flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
+                    className="flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-caption font-semibold text-amber-700"
                     title="Not in our list yet. Our team will add it."
                   >
-                    <Clock size={9} />
+                    <Clock size={11} />
                     Requested
                   </span>
                 )}
@@ -131,9 +140,9 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
                     type="button"
                     onClick={() => p.onRemove(c.key)}
                     aria-label={`Remove ${c.label}`}
-                    className="flex h-5 w-5 items-center justify-center rounded-full text-indigo-500 transition hover:bg-indigo-100 hover:text-indigo-700"
+                    className="-my-2 -mr-2 flex h-9 w-9 items-center justify-center rounded-full text-indigo-500 active:opacity-60"
                   >
-                    <X size={12} />
+                    <X size={15} />
                   </button>
                 )}
               </li>
@@ -159,17 +168,7 @@ const FavoritesModalLayout = (p: FavoritesModalLayoutProps) => (
       )}
     </div>
 
-    {p.error && <Alert type="error" showIcon title={p.error} className="!mt-3" />}
-
-    <div className="mt-4 grid grid-cols-2 gap-2">
-      <Button size="large" onClick={p.onClose} loading={p.skipping} disabled={p.saving}>
-        {p.mode === 'add' ? 'Skip for now' : 'Cancel'}
-      </Button>
-      <Button type="primary" size="large" onClick={p.onSave} loading={p.saving} disabled={!p.canSave || p.skipping}>
-        Save
-      </Button>
-    </div>
-  </Modal>
+  </Sheet>
 );
 
 export default FavoritesModalLayout;

@@ -5,48 +5,48 @@ import { theme as antdTheme } from 'antd'
    Brand palette (single source of truth)
    ───────────────────────────────────────── */
 export const BRAND = {
-  primary:    '#6366f1',   // Indigo 500
-  primaryHov: '#4f46e5',   // Indigo 600
+  primary:    '#4f46e5',   // Indigo 600: the app's tint (flat, iOS-style)
+  primaryHov: '#4338ca',   // Indigo 700: pressed
   secondary:  '#8b5cf6',   // Violet 500
   accent:     '#a78bfa',   // Violet 400
-  success:    '#22c55e',   // Green 500
+  success:    '#10b981',   // Emerald 500 (switches, success)
   warning:    '#f59e0b',   // Amber 500
-  error:      '#ef4444',   // Red 500
-  info:       '#38bdf8',   // Sky 400
+  error:      '#dc2626',   // Red 600
+  info:       '#0ea5e9',   // Sky 500
 
-  /* Neutral greys */
-  neutral50:  '#f9fafb',
-  neutral100: '#f3f4f6',
-  neutral200: '#e5e7eb',
-  neutral300: '#d1d5db',
-  neutral400: '#9ca3af',
-  neutral500: '#6b7280',
-  neutral600: '#4b5563',
-  neutral700: '#374151',
-  neutral800: '#1f2937',
-  neutral900: '#111827',
+  /* Neutral greys: Tailwind slate, the same family the components use */
+  neutral50:  '#f8fafc',
+  neutral100: '#f1f5f9',
+  neutral200: '#e2e8f0',
+  neutral300: '#cbd5e1',
+  neutral400: '#94a3b8',
+  neutral500: '#64748b',
+  neutral600: '#475569',
+  neutral700: '#334155',
+  neutral800: '#1e293b',
+  neutral900: '#0f172a',
 
   /* Surface colours */
   surfaceLight: '#ffffff',
   surfaceDark:  '#0f0f17',
-  bgLight:      '#f9fafb',
+  bgLight:      '#f1f5f9',   // Slate 100 ≈ iOS grouped background
   bgDark:       '#050507',
 
-  /* Typography */
-  fontFamily: `'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif`,
-  fontMono:   `'JetBrains Mono', 'Fira Code', ui-monospace, monospace`,
+  /* Typography: the device's system font (SF Pro on Apple), Inter only as a fallback name */
+  fontFamily: `-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, Inter, 'Helvetica Neue', Arial, sans-serif`,
+  fontMono:   `'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace`,
 
   /* Border radius */
-  radiusSm:  6,
-  radiusMd:  10,
+  radiusSm:  8,
+  radiusMd:  12,
   radiusLg:  16,
-  radiusXl:  24,
+  radiusXl:  20,
   radiusFull: 9999,
 
   /* Motion */
   durationFast: '0.15s',
   durationBase: '0.25s',
-  durationSlow: '0.4s',
+  durationSlow: '0.35s',
 }
 
 /* ─────────────────────────────────────────
@@ -63,9 +63,9 @@ const sharedTokens: ThemeConfig['token'] = {
   /* Typography */
   fontFamily:            BRAND.fontFamily,
   fontFamilyCode:        BRAND.fontMono,
-  fontSize:              14,
-  fontSizeSM:            12,
-  fontSizeLG:            16,
+  fontSize:              16,
+  fontSizeSM:            13,
+  fontSizeLG:            17,
   fontSizeXL:            20,
   fontSizeHeading1:      36,
   fontSizeHeading2:      28,
@@ -74,9 +74,9 @@ const sharedTokens: ThemeConfig['token'] = {
   fontSizeHeading5:      16,
 
   /* Line height */
-  lineHeight:            1.6,
-  lineHeightLG:          1.7,
-  lineHeightSM:          1.4,
+  lineHeight:            1.4,
+  lineHeightLG:          1.35,
+  lineHeightSM:          1.35,
 
   /* Spacing */
   padding:               16,
@@ -104,9 +104,9 @@ const sharedTokens: ThemeConfig['token'] = {
 
 
   /* Sizing */
-  controlHeight:         40,
-  controlHeightSM:       32,
-  controlHeightLG:       48,
+  controlHeight:         44,
+  controlHeightSM:       36,
+  controlHeightLG:       50,
   wireframe:             false,
 }
 
@@ -114,34 +114,85 @@ const sharedTokens: ThemeConfig['token'] = {
    Component-level overrides
    ───────────────────────────────────────── */
 const components: ThemeConfig['components'] = {
+  // Flat, iOS-style: 50 / 44 / 36px tall, no shadow
   Button: {
-    borderRadius:        BRAND.radiusMd,
+    borderRadius:        12,
+    borderRadiusLG:      14,
+    borderRadiusSM:      10,
     fontWeight:          600,
-    controlHeight:       40,
-    controlHeightSM:     32,
-    controlHeightLG:     48,
+    controlHeight:       44,
+    controlHeightSM:     36,
+    controlHeightLG:     50,
+    contentFontSize:     16,
+    contentFontSizeLG:   17,
+    contentFontSizeSM:   15,
     paddingContentHorizontal: 20,
+    primaryShadow:       'none',
+    defaultShadow:       'none',
+    dangerShadow:        'none',
   },
 
+  // 16px text everywhere: iPhones zoom into any input under 16px
   Input: {
-    borderRadius:        BRAND.radiusMd,
-    controlHeight:       40,
-    controlHeightSM:     32,
-    controlHeightLG:     48,
+    borderRadius:        12,
+    controlHeight:       44,
+    controlHeightSM:     36,
+    controlHeightLG:     50,
+    inputFontSize:       16,
+    inputFontSizeLG:     16,
+    inputFontSizeSM:     16,
     paddingBlock:        10,
     paddingInline:       14,
+    activeShadow:        'none',
+  },
+
+  InputNumber: {
+    borderRadius:        12,
+    controlHeight:       44,
+    controlHeightLG:     50,
+    inputFontSize:       16,
+    inputFontSizeLG:     16,
+    activeShadow:        'none',
   },
 
   Select: {
-    borderRadius:        BRAND.radiusMd,
-    controlHeight:       40,
-    controlHeightSM:     32,
-    controlHeightLG:     48,
+    borderRadius:        12,
+    controlHeight:       44,
+    controlHeightSM:     36,
+    controlHeightLG:     50,
+    fontSize:            16,
+    optionHeight:        44,
+    optionFontSize:      16,
+    optionPadding:       '10px 12px',
+    activeOutlineColor:  'transparent',
+  },
+
+  // iOS segmented control: grey track, white thumb
+  Segmented: {
+    borderRadius:        10,
+    borderRadiusSM:      8,
+    controlHeight:       36,
+    trackBg:             'rgba(203, 213, 225, 0.55)',
+    trackPadding:        2,
+    itemSelectedBg:      '#ffffff',
+    itemColor:           BRAND.neutral700,
+    itemHoverColor:      BRAND.neutral900,
+    itemSelectedColor:   BRAND.neutral900,
+    fontSize:            15,
+  },
+
+  // iOS switch: green when on
+  Switch: {
+    colorPrimary:        BRAND.success,
+    colorPrimaryHover:   BRAND.success,
+    trackHeight:         31,
+    trackMinWidth:       51,
+    handleSize:          27,
   },
 
   Card: {
     borderRadius:        BRAND.radiusLg,
-    paddingLG:           24,
+    paddingLG:           20,
   },
 
   Modal: {
@@ -165,7 +216,8 @@ const components: ThemeConfig['components'] = {
   },
 
   Form: {
-    labelFontSize:       13,
+    labelFontSize:       14,
+    itemMarginBottom:    20,
   },
 
   Tag: {
@@ -185,7 +237,11 @@ const components: ThemeConfig['components'] = {
   },
 
   Message: {
-    borderRadius:        BRAND.radiusMd,
+    borderRadius:        BRAND.radiusFull,
+  },
+
+  Alert: {
+    borderRadiusLG:      14,
   },
 }
 
@@ -198,8 +254,8 @@ export const lightTheme: ThemeConfig = {
     ...sharedTokens,
     colorBgBase:          BRAND.surfaceLight,
     colorTextBase:        BRAND.neutral900,
-    colorBgContainer:     '#ffffff',
-    colorBgElevated:      '#ffffff',
+    colorBgContainer:     BRAND.surfaceLight,
+    colorBgElevated:      BRAND.surfaceLight,
     colorBgLayout:        BRAND.bgLight,
     colorBorder:          BRAND.neutral200,
     colorBorderSecondary: BRAND.neutral100,
@@ -210,10 +266,11 @@ export const lightTheme: ThemeConfig = {
     colorFill:            BRAND.neutral100,
     colorFillSecondary:   BRAND.neutral50,
     colorSplit:           BRAND.neutral100,
+    // Soft, diffuse shadows for menus and popovers (iOS-like), none on controls
     boxShadow:
-      '0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px -1px rgba(0,0,0,0.1)',
+      '0 1px 2px rgba(15,23,42,0.06)',
     boxShadowSecondary:
-      '0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1)',
+      '0 12px 32px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06)',
   },
   components,
 }

@@ -14,7 +14,7 @@ const SkillsLayout = (p: SkillsLayoutProps) => {
       {!p.editing && <StepProgress steps={PROVIDER_SIGNUP_STEPS} current={2} />}
       <div>
         <div className="text-2xl font-bold text-slate-900">{p.editing ? 'Your skills' : 'What work do you do?'}</div>
-        <div className="mt-1 text-sm text-slate-600">
+        <div className="mt-1 text-subhead text-slate-600">
           Pick at least {MIN_SKILLS} services you do well, and your level in each. You'll see jobs that match them.
         </div>
       </div>
@@ -49,7 +49,7 @@ const SkillsLayout = (p: SkillsLayoutProps) => {
             />
           </div>
         )}
-        <div role="status" className="mb-2 text-center text-xs text-slate-500">
+        <div role="status" className="mb-2 text-center text-footnote text-slate-500">
           {missing > 0
             ? `${p.selectedCount} of ${MIN_SKILLS} picked · ${missing} more to go`
             : `${p.selectedCount} selected · up to ${MAX_SKILLS}`}

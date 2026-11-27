@@ -19,7 +19,7 @@ const RegisterLayout = (p: RegisterLayoutProps) => (
       <>
         {p.error && <Alert type="error" showIcon title={p.error} />}
 
-        <section className="rounded-2xl border border-slate-100 p-5 shadow-sm">
+        <section className="rounded-2xl bg-white p-5">
           <Form
             form={p.form}
             layout="vertical"
@@ -47,7 +47,7 @@ const RegisterLayout = (p: RegisterLayoutProps) => (
       </>
     )}
 
-    <div className="flex flex-col items-center text-sm text-slate-600">
+    <div className="flex flex-col items-center text-subhead text-slate-600">
       <div>
         Already joined?{' '}
         <Button type="link" onClick={p.onLogin} className="!px-0 !font-semibold">

@@ -1,8 +1,9 @@
-import { Alert, Button, Form } from 'antd';
+import { Button, Form } from 'antd';
 import { EmailField, PasswordField } from '@/clients/default/auth/shared/authFields';
 import AuthHeader from '@/clients/default/auth/shared/authHeader';
 import GoogleSignIn from '@/clients/default/auth/shared/googleSignIn';
 import { UserRole } from '@/common/CommonEnum';
+import { AlertBanner, ListRow, ListSection } from '@/components/ui';
 import type { LoginLayoutProps } from '@/pages/auth/types/auth.dto';
 
 const COPY = {
@@ -10,19 +11,17 @@ const COPY = {
     title: 'Welcome back',
     subtitle: 'Log in to book trusted help near you.',
     signupAction: 'Create an account',
-    switchPrompt: 'Are you a professional?',
-    switchAction: 'Log in here',
+    switchAction: "I'm a professional",
   },
   [UserRole.PROVIDER]: {
     title: 'Log in as a pro',
     subtitle: 'Pick up nearby jobs and keep track of your earnings.',
     signupAction: 'Join as a pro',
-    switchPrompt: 'Need help at home?',
-    switchAction: 'Customer log-in',
+    switchAction: 'I need help at home',
   },
 };
 
-/** /login and /pro/login: email + password; customers can also continue with Google below the form. */
+/** /login and /pro/login: Google first (customers), then email + password in a grouped form. */
 const LoginLayout = (p: LoginLayoutProps) => {
   const copy = COPY[p.audience];
   const isCustomer = p.audience === UserRole.CUSTOMER;
@@ -35,48 +34,42 @@ const LoginLayout = (p: LoginLayoutProps) => {
         forProfessionals={!isCustomer}
       />
 
-      {p.error && <Alert type="error" showIcon title={p.error} />}
+      {p.error && <AlertBanner message={p.error} />}
 
-      <section className="rounded-2xl border border-slate-100 p-5 shadow-sm">
-        <Form
-          form={p.form}
-          layout="vertical"
-          requiredMark={false}
-          validateTrigger="onBlur"
-          initialValues={p.initialValues}
-          onFinish={p.onSubmit}
-        >
+      {p.google && <GoogleSignIn google={p.google} />}
+
+      <Form
+        form={p.form}
+        layout="vertical"
+        requiredMark={false}
+        validateTrigger="onBlur"
+        initialValues={p.initialValues}
+        onFinish={p.onSubmit}
+        className="flex flex-col gap-3"
+      >
+        <div className="ios-group">
           <EmailField />
           <PasswordField autoComplete="current-password" />
-          <div className="-mt-3 mb-4 flex justify-end">
-            <Button type="link" onClick={p.onForgotPassword} className="!h-auto !p-0 !font-medium">
-              Forgot password?
-            </Button>
-          </div>
-          <Button type="primary" htmlType="submit" size="large" block loading={p.submitting}>
-            Log in
-          </Button>
-        </Form>
-        {p.google && <GoogleSignIn google={p.google} />}
-      </section>
+        </div>
+        <button
+          type="button"
+          onClick={p.onForgotPassword}
+          className="-my-1 self-end py-2 text-subhead font-medium text-indigo-600 active:opacity-60"
+        >
+          Forgot password?
+        </button>
+        <Button type="primary" htmlType="submit" size="large" block loading={p.submitting}>
+          Log in
+        </Button>
+      </Form>
 
-      <div className="flex flex-col items-center text-sm text-slate-600">
-        <div>
-          New to Helpio?{' '}
-          <Button type="link" onClick={p.onSignup} className="!px-0 !font-semibold">
-            {copy.signupAction}
-          </Button>
-        </div>
-        <div>
-          {copy.switchPrompt}{' '}
-          <Button type="link" onClick={p.onSwitchAudience} className="!px-0 !font-semibold">
-            {copy.switchAction}
-          </Button>
-        </div>
-      </div>
+      <ListSection>
+        <ListRow title={copy.signupAction} subtitle={isCustomer ? 'New to Helpio? It takes a minute.' : undefined} onClick={p.onSignup} />
+        <ListRow title={copy.switchAction} onClick={p.onSwitchAudience} />
+      </ListSection>
 
       {isCustomer && (
-        <div className="text-center text-[11px] text-slate-500">
+        <div className="px-4 text-center text-footnote text-slate-400">
           By continuing you agree to Helpio's Terms of Service and Privacy Policy.
         </div>
       )}

@@ -18,6 +18,8 @@ export interface ProviderSearchLayoutProps {
   places: PlaceOption[];
   place: string;
   onPlaceChange: (value: string) => void;
+  /** The "Near …" row opens a sheet listing `places` */
+  placeSheet: { open: boolean; onOpen: () => void; onClose: () => void };
   locating: boolean;
   /** No place to search near yet. Customers add an address; guests type a pincode (`onPincode`) instead. */
   needsLocation: {

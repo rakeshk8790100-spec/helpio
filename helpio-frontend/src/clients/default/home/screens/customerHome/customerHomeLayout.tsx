@@ -1,5 +1,5 @@
 import { Skeleton } from 'antd';
-import { ClipboardList, Heart, Plus, Search, SearchX, Siren } from 'lucide-react';
+import { ClipboardList, Heart, Plus, SearchX, Siren } from 'lucide-react';
 import type { JobItem } from '@/common/JobDisplay';
 import {
   ActiveJobCard,
@@ -8,19 +8,17 @@ import {
   PostJobComposer,
   ProviderCard,
 } from '@/components/common';
-import { AlertBanner, Chip, EmptyState, HScroll, SectionHeader } from '@/components/ui';
+import { AlertBanner, Chip, EmptyState, HScroll, LargeTitle, ListRow, ListSection, SearchField, SectionHeader } from '@/components/ui';
 import type { CustomerHomeLayoutProps } from '@/pages/home/screens/customerHome/types/customerHome.dto';
 
+/** A group of the customer's jobs as rows of one white list (iOS grouped list) */
 const JobList = ({ title, items, actionLabel, onAction }: { title: string; items: JobItem[]; actionLabel?: string; onAction?: () => void }) =>
   items.length > 0 && (
-    <section>
-      <SectionHeader title={title} actionLabel={actionLabel} onAction={onAction} />
-      <div className="flex flex-col gap-2">
-        {items.map(({ id, ...card }) => (
-          <JobCard key={id} {...card} />
-        ))}
-      </div>
-    </section>
+    <ListSection title={title} action={actionLabel && onAction ? { label: actionLabel, onPress: onAction } : undefined}>
+      {items.map(({ id, ...card }) => (
+        <JobCard key={id} {...card} grouped />
+      ))}
+    </ListSection>
   );
 
 /** Signed-in customer home: live job first, then quotes to decide on, jobs in flight, drafts, then discovery. */
@@ -32,25 +30,14 @@ const CustomerHomeLayout = (p: CustomerHomeLayoutProps) => {
   return (
     <div className="flex flex-col gap-6">
       {/* ① Greeting and search */}
-      <div className="-mx-5 -mt-5 bg-linear-to-b from-indigo-50 to-white px-5 pt-6">
-        <h1 className="text-xl font-bold tracking-normal text-slate-900">Hi, {p.firstName}</h1>
-        <div className="mt-1 text-sm text-slate-600">What needs doing today?</div>
+      <LargeTitle title={`Hi, ${p.firstName}`} subtitle="What needs doing today?" />
+      <div className="sticky -top-5 z-20 -mx-5 -mt-3 bg-slate-100/95 px-5 py-2 backdrop-blur-xl">
+        <SearchField onPress={p.onSearch} placeholder="Find a plumber, electrician, cleaner…" />
       </div>
-      <button
-        type="button"
-        onClick={p.onSearch}
-        className="sticky -top-5 z-20 -mx-5 -mt-4 bg-white px-5 py-2 text-left"
-        aria-label="Find a pro"
-      >
-        <span className="flex h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-400">
-          <Search size={18} />
-          Find a plumber, electrician, cleaner…
-        </span>
-      </button>
 
       {/* ② Jobs, by urgency */}
       {jobs.status === 'loading' && (
-        <div className="rounded-2xl border border-slate-100 p-4">
+        <div className="rounded-2xl bg-white p-4">
           <Skeleton active paragraph={{ rows: 3 }} />
         </div>
       )}
@@ -75,14 +62,9 @@ const CustomerHomeLayout = (p: CustomerHomeLayoutProps) => {
       {/* ③ Start something new */}
       <div className="flex flex-col gap-3">
         <PostJobComposer {...p.composer} />
-        <button
-          type="button"
-          onClick={p.onEmergencyJob}
-          className="flex h-10 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 text-sm font-semibold text-red-600 active:scale-[.98]"
-        >
-          <Siren size={16} />
-          Emergency? Get priority help
-        </button>
+        <ListSection>
+          <ListRow Icon={Siren} tint="red" title="Emergency? Get priority help" subtitle="Leaks, sparks, no power or water" onClick={p.onEmergencyJob} />
+        </ListSection>
       </div>
 
       {/* ④ Discovery */}
@@ -98,28 +80,24 @@ const CustomerHomeLayout = (p: CustomerHomeLayoutProps) => {
             <button
               type="button"
               onClick={p.myFavorites.onEdit}
-              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-200 py-2.5 text-xs font-semibold text-indigo-600 active:scale-[.98]"
+              className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-white text-subhead font-semibold text-indigo-600 active:bg-slate-50"
             >
-              <Plus size={14} />
+              <Plus size={16} />
               Add {p.myFavorites.remaining} more favourite{p.myFavorites.remaining === 1 ? '' : 's'}
             </button>
           )}
         </section>
       )}
       {favorites?.kind === 'pick' && (
-        <button
-          type="button"
-          onClick={favorites.onPick}
-          className="flex items-center gap-3 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 text-left active:scale-[.98]"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-500">
-            <Heart size={20} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-slate-900">Pick your favourite services</span>
-            <span className="block text-xs text-slate-600">We'll show pros near you who offer them, right here.</span>
-          </span>
-        </button>
+        <ListSection>
+          <ListRow
+            Icon={Heart}
+            tint="red"
+            title="Pick your favourite services"
+            subtitle="We'll show pros near you who offer them, right here."
+            onClick={favorites.onPick}
+          />
+        </ListSection>
       )}
       {favorites?.kind === 'pros' && (
         <section>

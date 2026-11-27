@@ -28,7 +28,7 @@ const ReportCentre = ({ onMove }: { onMove: Props['onMove'] }) => {
  * Only the customer sees this; pros see the area until they're hired.
  */
 const LocationPickerMap = ({ point, onMove, height = 180 }: Props) => (
-  <div className="relative overflow-hidden rounded-xl border border-slate-100" style={{ height }}>
+  <div className="relative overflow-hidden rounded-xl" style={{ height }}>
     <MapContainer center={[point.latitude, point.longitude]} zoom={17} scrollWheelZoom={false} className="h-full w-full">
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

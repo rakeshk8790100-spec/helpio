@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { JobChatLayout } from '@/clients';
 import SuspenseWrapper from '@/components/wrapper/SuspenseWrapper';
+import { useScreen } from '@/pages/main/screen.context';
 import { baseApi, poll, one } from '@/config/base_service/base.api';
 import { RouterKeys, toPath } from '@/config/router/RouterKeys';
 import { apiErrorMessage } from '@/lib/apiError';
@@ -55,7 +56,16 @@ const useJobChat = (jobId: string, backTo: string): JobChatLayoutProps => {
   };
 };
 
-const JobChat = ({ id, backTo }: { id: string; backTo: string }) => <SuspenseWrapper><JobChatLayout {...useJobChat(id, backTo)} /></SuspenseWrapper>;
+/** Full-screen conversation: the other person in the top bar, no tabs */
+const JobChat = ({ id, backTo }: { id: string; backTo: string }) => {
+  const props = useJobChat(id, backTo);
+  useScreen({ title: props.status === 'ready' ? props.otherName : 'Messages', back: backTo, hideTabs: true });
+  return (
+    <SuspenseWrapper>
+      <JobChatLayout {...props} />
+    </SuspenseWrapper>
+  );
+};
 
 /** /jobs/:id/chat: the customer chats with the hired pro. */
 export const CustomerJobChatPage = () => {

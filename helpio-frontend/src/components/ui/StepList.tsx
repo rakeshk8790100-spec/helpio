@@ -23,19 +23,19 @@ const StepList = ({ steps, tone = 'light' }: Props) => {
           <div className="flex flex-col items-center">
             <span
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                dark ? 'bg-white/10 text-indigo-300' : 'bg-indigo-50 text-indigo-600'
+                dark ? 'bg-white/10 text-indigo-300' : 'bg-indigo-600 text-white'
               }`}
             >
               <Icon size={16} />
             </span>
-            {i < steps.length - 1 && <span className={`w-px flex-1 ${dark ? 'bg-white/15' : 'bg-indigo-100'}`} />}
+            {i < steps.length - 1 && <span className={`w-px flex-1 ${dark ? 'bg-white/15' : 'bg-slate-200'}`} />}
           </div>
           <div className={i < steps.length - 1 ? 'pb-4' : ''}>
-            <div className={`text-sm font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>
+            <div className={`text-headline ${dark ? 'text-white' : 'text-slate-900'}`}>
               <span className={dark ? 'text-indigo-300' : 'text-indigo-500'}>{i + 1}. </span>
               {title}
             </div>
-            <div className={`mt-0.5 text-xs leading-snug ${dark ? 'text-white/60' : 'text-slate-500'}`}>{text}</div>
+            <div className={`mt-0.5 text-subhead ${dark ? 'text-white/65' : 'text-slate-500'}`}>{text}</div>
           </div>
         </li>
       ))}

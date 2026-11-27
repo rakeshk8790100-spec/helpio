@@ -5,53 +5,58 @@ Source of truth: `src/clients/default/styles/themeConfig.tsx` (antd tokens, `BRA
 ## Personality
 Trustworthy, calm, fast. One clear primary action per card. Money, safety and progress are always visible and explained in plain words.
 
+## iOS style (the look of every app screen)
+Helpio should feel like a native iPhone app: grey grouped background, white inset groups, large titles, frosted bars, bottom sheets, flat tinted buttons. The root font is the browser's 16px (Tailwind rem = 16px) and the font is the system font (SF Pro on Apple devices).
+
 ## Colour
 | Role | Tailwind | Use |
 |---|---|---|
-| Primary | `indigo-600` (actions), `indigo-500` (fills), `indigo-50` (tints) | buttons, active states, progress |
-| Secondary | `violet-500` / `violet-50` | AI/"why" hints, gradient end |
-| Brand gradient | `bg-linear-to-br from-indigo-500 to-violet-500` + `shadow-lg shadow-indigo-500/25` | **only** hero cards (active job, wallet) and antd primary buttons (already styled in SCSS). Max one or two per screen |
-| Success | `emerald-500/600`, `emerald-50` | approved, accepted, online |
-| Warning | `amber-400/500`, `amber-50` | pending, awaiting approval, in review |
-| Error / urgent | `red-500/600`, `red-50` | urgent, rejected, emergency, safety |
-| Info | `sky-*` | neutral notices |
-| Text | `slate-900` headings · `slate-700` body · `slate-500` meta · `slate-400` hints |  |
-| Surfaces | `white` cards · `slate-50` inner blocks/inputs · `slate-100` borders · `slate-900` dark CTA card |  |
+| Page | `bg-slate-100` (≈ iOS grouped `#F2F2F7`) | the scroll area of every screen (set by the shell) |
+| Groups / cards | `bg-white rounded-2xl` (hero cards `rounded-3xl`) | **no border, no shadow** |
+| Separators | `bg-slate-200/80` hairlines, inset to the text start | `ListRow` / `.ios-group` draw them |
+| Tint | `indigo-600` (pressed `indigo-700`) | primary buttons (flat), links, selected chips, checkmarks |
+| Tinted button | `bg-indigo-50 text-indigo-700` | secondary actions (`EmptyState`, `Book`) |
+| Fill | `bg-slate-200/60` | search fields, idle chips |
+| Destructive | `red-600` text, `red-500` icon tiles | remove, decline, log out |
+| Switch / success | `emerald-500` | antd Switch, success notices |
+| Hero gradient | `bg-linear-to-br from-indigo-500 to-violet-500` | **at most one card per screen** (the live job / hired pro). Never on buttons |
+| Provider zone | `bg-slate-900` + `amber-300/400` | "for professionals" cards |
+| Text | `slate-900` titles · `slate-700` body · `slate-500` secondary · `slate-400` hints |  |
 
-Status always pairs colour with a text label (`StatusBadge`), never colour alone.
+Status always pairs colour with a text label (`StatusBadge`), never colour alone. No new hex colours.
 
 ## Layout (mobile shell)
-- The app shell (`clients/default/main/mainLayout.tsx`) is a column at most 430px wide, with a 64px header, 64px bottom tabs and a scrolling content area that has `px-5 py-5`.
-- Page root: `flex flex-col gap-6` between sections.
-- Section: `SectionHeader` and then content (`mb-3` is built in).
-- Carousels: `HScroll` (bleeds edge-to-edge with `-mx-5 px-5`, snap). Card widths: `w-32` (provider), `w-44` (service), `w-56` (draft).
-- Sticky inside content: `sticky -top-5` (offsets the content padding) with `bg-white`.
-- Grids: 4 columns for icon tiles, 3 for stat tiles, 2 for paired actions.
-- Must work from 360px to 430px with no horizontal page scroll (only carousels scroll).
+- `clients/default/main/mainLayout.tsx`: 430px column; a top bar on the grey page (logo on tab screens, **back chevron + centred title + optional text action** on detail screens), the scroll area (`px-5 py-5`, `id="app-scroll"`, scrolls to top on navigation) and a frosted tab bar (`bg-white/90 backdrop-blur-xl`). Both bars pad for the safe area (`pt-safe` / `pb-safe`).
+- Screens describe their top bar with `useScreen({ title, back, hideTabs, action })` from `pages/main/screen.context.ts`, called in the page (logic) layer. `back`: `true` (history), a path, or a handler (e.g. a previous step). Full-screen tasks (chat, post-job details) set `hideTabs`.
+- Page root: `flex flex-col gap-6`; pages with a `BottomBar` use `min-h-full flex flex-col` so the bar sits at the bottom.
+- Sticky under the top bar: `sticky -top-5 -mx-5 bg-slate-100/95 px-5 py-2 backdrop-blur-xl`.
+- Carousels: `HScroll`. Grids: 4 columns for icon tiles, 2 for paired actions.
+- Works from 360px to 430px with no horizontal page scroll.
 
-## Typography (Inter)
-| Token | Classes |
-|---|---|
-| Page greeting | `text-xl font-bold text-slate-900` |
-| Card title | `text-base`/`text-lg font-semibold` |
-| Section title | `text-base font-semibold text-slate-900` (via `SectionHeader`) |
-| Body | `text-sm text-slate-700/800` |
-| Meta | `text-xs text-slate-500` |
-| Caption | `text-[11px]` |
-| Micro / eyebrow | `text-[10px]`, or `text-[11px] font-semibold uppercase tracking-wider` |
-| Money | `font-bold`, formatted with `formatINR()` from `src/lib/utils.ts` |
-| PIN / codes | `font-mono tracking-[0.3em]` |
+## Typography (iOS ramp, `index.css` `@theme`)
+| Token | Size | Use |
+|---|---|---|
+| `text-largetitle` | 32/38 bold | the screen's title (`LargeTitle`, one h1 per screen) |
+| `text-title2` | 22/28 bold | section titles (`SectionHeader`), job/pro names |
+| `text-title3` | 20/25 semibold | hero numbers, card titles |
+| `text-headline` | 17/22 semibold | row and card titles |
+| `text-body` | 16/22 | body text, list rows, **every input (iPhones zoom into inputs under 16px)** |
+| `text-subhead` | 15/20 | secondary body, chips, notices |
+| `text-footnote` | 13/18 | meta, group headers (uppercase), footers |
+| `text-caption` | 12/16 | badges, tiny labels: **the smallest size allowed** (tab labels at 11px are the only exception) |
+
+Don't use `text-xs/sm/base/lg` or arbitrary `text-[10px]` in app UI. Money: `formatINR()`.
 
 ## Shape and depth
-- Cards use `rounded-2xl`, inner blocks and buttons `rounded-xl`/`rounded-lg`, chips and badges `rounded-full`.
-- Cards are `border border-slate-100 bg-white shadow-sm`. Only gradient cards get a coloured shadow.
-- Selected or highlighted cards add `border-indigo-400 ring-2 ring-indigo-100`.
+- Groups and cards `rounded-2xl`, hero cards `rounded-3xl`, icon tiles `rounded-lg` (30px) / `rounded-2xl` (56px), chips and badges `rounded-full`.
+- Buttons: antd sizes are themed to 50px (`size="large"`) / 44px / 36px, radius 14/12/10, flat. Every tap target ≥ 44px (pad small text buttons with `-my-2 py-2`).
+- Selected state is a checkmark (`ListRow selected`) or a filled chip, not a ring.
 
 ## Motion and interaction
-- Pressable surfaces get `active:scale-[.98]` (cards) or `active:scale-95` (small buttons and tiles).
-- "Awaiting" or "next" states use `animate-pulse` (milestone awaiting approval, next stepper step).
-- `transition` on state changes. Keep durations to the theme tokens (0.15s, 0.25s, 0.4s).
-- Disabled actions stay visible with a reason: `disabled:bg-slate-200 disabled:text-slate-500`, a lock icon and a tooltip or hint text.
+- Rows and cards: `active:bg-slate-100` / `active:bg-slate-50` highlight. Text buttons and icons: `active:opacity-60`. Coloured buttons: `active:opacity-80`. **No scale on press.**
+- Overlays: `Sheet` (bottom sheet with grabber) for every form, picker or detail; `ActionSheet` for confirmations (hire, decline, delete, remove). No Popconfirm, centred Modal, Popover or Dropdown in the app.
+- Toasts use antd `message` (styled as a frosted capsule in `style.scss`).
+- Forms: `FormSection` (`.ios-group`) rows with a small label over a borderless value; two short fields side by side in `.ios-split`; free content (chips, maps, photos) in `.ios-pad`.
 
 ## States (every data section)
 | State | Pattern |
@@ -87,7 +92,7 @@ The admin console (`/admin/*`) is the one desktop surface. It keeps the palette,
 
 ## Accessibility
 - Every clickable element is a `<button type="button">` or a link, and icon-only buttons need an `aria-label`.
-- Tap targets are at least 40px (`h-10`) for primary actions.
+- Tap targets are at least 44px. Inputs use 16px text.
 - Toggles use `aria-pressed`, expanders `aria-expanded`, progress `role="progressbar"`, alerts `role="alert"|"status"`.
 - Text contrast must meet AA. Don't put `slate-400` text on `slate-50` for anything important.
 
@@ -96,4 +101,6 @@ The admin console (`/admin/*`) is the one desktop surface. It keeps the palette,
 - Tailwind v4 syntax: `bg-linear-to-br` (not `bg-gradient-to-br`), and important is written `!` (the codebase uses the prefix form `!bg-white`).
 - `erasableSyntaxOnly`: no TS `enum`, so use `as const` objects plus a derived union (see `common/CommonEnum.ts`).
 - lucide-react v1 uses canonical names only (`CircleCheck`, not `CheckCircle2`). Import `Map as MapIcon` so the global `Map` isn't shadowed.
-- antd static `message`/`Modal.confirm` don't receive theme context. Render `<Modal>` declaratively.
+- antd static `message`/`Modal.confirm` don't receive theme context. Use `App.useApp()` for messages and `ActionSheet` for confirms.
+- antd `Form.Item` passes `value`/`onChange` to its child: wrap custom rows (e.g. a picker row) in a small component that ignores them.
+- Admin shares `style.scss`/`themeConfig.tsx`: inputs only lose their frame inside `.ios-group`, so admin's outlined inputs are unaffected.

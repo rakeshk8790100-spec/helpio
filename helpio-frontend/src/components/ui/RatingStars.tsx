@@ -16,7 +16,7 @@ const RatingStars = ({ value, count, variant = 'stars', size = 14 }: Props) => {
 
   if (variant === 'compact') {
     return (
-      <span role="img" aria-label={label} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-700">
+      <span role="img" aria-label={label} className="inline-flex shrink-0 items-center gap-1 text-footnote font-semibold text-slate-700">
         <Star size={size} className="fill-amber-400 text-amber-400" />
         {value.toFixed(1)}
         {count !== undefined && <span className="font-normal text-slate-500">({count})</span>}
@@ -29,7 +29,7 @@ const RatingStars = ({ value, count, variant = 'stars', size = 14 }: Props) => {
       {[1, 2, 3, 4, 5].map((n) => (
         <Star key={n} size={size} className={n <= Math.round(value) ? 'fill-amber-400 text-amber-400' : 'text-slate-300'} />
       ))}
-      {count !== undefined && <span className="ml-1 text-xs text-slate-500">({count})</span>}
+      {count !== undefined && <span className="ml-1 text-footnote text-slate-500">({count})</span>}
     </span>
   );
 };

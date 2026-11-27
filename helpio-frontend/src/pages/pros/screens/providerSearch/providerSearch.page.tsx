@@ -36,6 +36,7 @@ const useProviderSearch = (): ProviderSearchLayoutProps => {
   const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [pickedPlace, setPickedPlace] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [placeSheetOpen, setPlaceSheetOpen] = useState(false);
   const q = useDebouncedValue(query.trim(), 350);
   const categoryId = params.get('category') ?? '';
 
@@ -93,7 +94,9 @@ const useProviderSearch = (): ProviderSearchLayoutProps => {
       ...(isGuest ? [{ value: NEW_PINCODE, label: pincode ? 'Another pincode' : 'Enter a pincode' }] : []),
     ],
     place: place ?? '',
+    placeSheet: { open: placeSheetOpen, onOpen: () => setPlaceSheetOpen(true), onClose: () => setPlaceSheetOpen(false) },
     onPlaceChange: (value) => {
+      setPlaceSheetOpen(false);
       if (value === CURRENT) return locateMe();
       // Back to the "where do you need help?" card to type one
       if (value === NEW_PINCODE) {

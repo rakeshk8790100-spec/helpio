@@ -19,12 +19,12 @@ const StepProgress = ({ steps, current }: Props) => (
       {steps.map((label, index) => (
         <div key={label} className="flex flex-1 flex-col gap-1.5">
           <span className={`h-1.5 rounded-full transition ${index < current ? 'bg-indigo-500' : 'bg-slate-200'}`} />
-          <span className={`text-[11px] ${index + 1 === current ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
+          <span className={`text-caption ${index + 1 === current ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
             {label}
           </span>
         </div>
       ))}
-    </div>
+    </div> 
   </div>
 );
 

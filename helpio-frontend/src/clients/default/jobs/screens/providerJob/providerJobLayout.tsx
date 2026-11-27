@@ -22,15 +22,15 @@ const QuoteSection = ({ quote }: { quote: ProviderQuoteProps }) => {
   if (quote.state === 'locked') {
     return (
       <section className="rounded-2xl bg-slate-900 p-4 text-white">
-        <div className="flex items-center gap-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 text-subhead font-semibold">
           <Lock size={16} className="text-amber-300" />
           Quoting is locked
         </div>
-        <div className="mt-1 text-xs text-white/70">{quote.reason}</div>
+        <div className="mt-1 text-footnote text-white/70">{quote.reason}</div>
         <button
           type="button"
           onClick={quote.onAction}
-          className="mt-3 h-10 w-full rounded-xl bg-amber-400 text-sm font-semibold text-slate-900 active:scale-[.98]"
+          className="mt-3 h-10 w-full rounded-xl bg-amber-400 text-subhead font-semibold text-slate-900 active:bg-slate-50"
         >
           {quote.actionLabel}
         </button>
@@ -41,7 +41,7 @@ const QuoteSection = ({ quote }: { quote: ProviderQuoteProps }) => {
   if (quote.state === 'sent') {
     const badge = SENT_BADGE[quote.quote.status];
     return (
-      <section className="rounded-2xl border border-slate-100 p-4 shadow-sm">
+      <section className="rounded-2xl bg-white p-4">
         <div className="flex items-center justify-between">
           <span className="text-base font-semibold text-slate-900">Your quote</span>
           <span className="text-lg font-bold text-slate-900">{formatINR(quote.quote.amount)}</span>
@@ -49,9 +49,9 @@ const QuoteSection = ({ quote }: { quote: ProviderQuoteProps }) => {
         <div className="mt-1">
           <StatusBadge label={badge.label} tone={badge.tone} />
         </div>
-        {quote.quote.message && <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{quote.quote.message}</div>}
+        {quote.quote.message && <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-subhead text-slate-700">{quote.quote.message}</div>}
         {quote.changedSince && quote.quote.status === QuoteStatus.PENDING && (
-          <div role="status" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <div role="status" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-footnote text-amber-800">
             The customer changed this job after you quoted. Check the details, and withdraw and re-quote if needed.
           </div>
         )}
@@ -65,9 +65,9 @@ const QuoteSection = ({ quote }: { quote: ProviderQuoteProps }) => {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-100 p-4 shadow-sm">
+    <section className="rounded-2xl bg-white p-4">
       <div className="text-base font-semibold text-slate-900">Send your quote</div>
-      <div className="mt-1 text-xs text-slate-500">The customer approves each 25% stage with your photos, then pays the full quote through Helpio.</div>
+      <div className="mt-1 text-footnote text-slate-500">The customer approves each 25% stage with your photos, then pays the full quote through Helpio.</div>
       <Form form={quote.form} layout="vertical" requiredMark={false} initialValues={quote.initialValues} onFinish={quote.onSubmit} className="!mt-3">
         <Form.Item
           name="amount"
@@ -108,15 +108,15 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <JobSummaryBlock summary={p.summary} onBack={p.onBack} backLabel={p.hired ? 'My jobs' : 'Jobs near you'} />
+      <JobSummaryBlock summary={p.summary} />
 
       {p.hired && (
         <section className="rounded-2xl bg-emerald-50 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
+          <div className="flex items-center gap-2 text-subhead font-semibold text-emerald-800">
             <CircleCheck size={16} />
             You're hired for this job
           </div>
-          <div className="mt-2 flex flex-col gap-1 text-sm text-slate-700">
+          <div className="mt-2 flex flex-col gap-1 text-subhead text-slate-700">
             <span className="flex items-center gap-2">
               <UserRound size={14} className="text-slate-500" />
               {p.hired.customerName}
@@ -130,20 +130,20 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
             </span>
           </div>
           {p.hired.startedLabel && (
-            <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-800">
+            <div className="mt-3 flex items-center gap-2 text-subhead font-semibold text-emerald-800">
               <CirclePlay size={16} />
               {p.hired.startedLabel}
             </div>
           )}
           {p.hired.start && (
             <div className="mt-4 rounded-xl bg-white p-3">
-              <div className="text-sm font-semibold text-slate-900">Start the job</div>
-              <div className="mt-0.5 text-xs text-slate-500">At the door, ask {p.hired.customerName} for their 4-digit start PIN.</div>
+              <div className="text-subhead font-semibold text-slate-900">Start the job</div>
+              <div className="mt-0.5 text-footnote text-slate-500">At the door, ask {p.hired.customerName} for their 4-digit start PIN.</div>
               <div className="mt-3 flex justify-center">
                 <Input.OTP length={4} value={p.hired.start.pin} onChange={p.hired.start.onPinChange} size="large" aria-label="Start PIN" />
               </div>
-              <div className="mt-4 text-sm font-semibold text-slate-900">How long will the whole job take?</div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-4 text-subhead font-semibold text-slate-900">How long will the whole job take?</div>
+              <div className="mt-0.5 text-footnote text-slate-500">
                 Each 25% gets a quarter of this time, with a target the customer sees. Fixing work isn't charged.
               </div>
               <div className="mt-2">
@@ -163,7 +163,7 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
           <Button size="large" block icon={<MessageCircle size={16} />} onClick={p.hired.chat.onOpen} className="!mt-3">
             Chat with {p.hired.customerName}
             {p.hired.chat.unread > 0 && (
-              <span className="rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{p.hired.chat.unread}</span>
+              <span className="rounded-full bg-red-500 px-1.5 text-caption font-bold text-white">{p.hired.chat.unread}</span>
             )}
           </Button>
           {p.hired.coordinates && (
@@ -186,11 +186,11 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
 
       {p.invite && (
         <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-indigo-900">
+          <div className="flex items-center gap-2 text-subhead font-semibold text-indigo-900">
             <Send size={16} className="text-indigo-600" />
             {p.summary.customerLabel} asked you for a quote
           </div>
-          {p.invite.message && <div className="mt-2 rounded-xl bg-white px-3 py-2 text-sm text-slate-700">"{p.invite.message}"</div>}
+          {p.invite.message && <div className="mt-2 rounded-xl bg-white px-3 py-2 text-subhead text-slate-700">"{p.invite.message}"</div>}
           <Popconfirm
             title="Decline this request?"
             description="The customer will see you declined."
@@ -206,7 +206,7 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
       )}
 
       {!p.hired && (
-        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-sm">
+        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-subhead">
           <span className="flex items-center gap-2 text-slate-700">
             <UserRound size={16} />
             {p.summary.customerLabel}
@@ -214,7 +214,7 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
               <RatingStars variant="compact" value={p.summary.customerRating.average} count={p.summary.customerRating.count} />
             )}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-footnote text-slate-500">
             {p.summary.quoteCount ? `${p.summary.quoteCount} other quote${p.summary.quoteCount === 1 ? '' : 's'}` : 'Be the first to quote'}
           </span>
         </div>
@@ -223,7 +223,7 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
       {p.circle && !p.hired && (
         <div className="flex flex-col gap-1.5">
           <JobMap area={null} jobs={[]} center={p.circle} height={200} />
-          <div className="text-[11px] text-slate-500">Approximate area. The exact address is shared after you're hired.</div>
+          <div className="text-caption text-slate-500">Approximate area. The exact address is shared after you're hired.</div>
         </div>
       )}
 
@@ -233,7 +233,7 @@ const ProviderJobLayout = (p: ProviderJobLayoutProps) => {
         <button
           type="button"
           disabled
-          className="flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-500 disabled:bg-slate-50"
+          className="flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 text-subhead font-medium text-slate-500 disabled:bg-slate-50"
         >
           <MessageCircleQuestion size={16} />
           Ask the customer a question · coming soon

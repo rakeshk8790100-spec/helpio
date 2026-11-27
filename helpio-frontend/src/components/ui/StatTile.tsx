@@ -9,9 +9,9 @@ interface Props {
 
 /** Small labelled metric tile. */
 const StatTile = ({ label, value, variant = 'plain' }: Props) => (
-  <div className={`rounded-xl py-2 text-center ${variant === 'glass' ? 'bg-white/15' : 'bg-slate-50'}`}>
-    <div className={`text-sm font-semibold ${variant === 'glass' ? 'text-white' : 'text-slate-900'}`}>{value}</div>
-    <div className={`text-[10px] ${variant === 'glass' ? 'text-white/70' : 'text-slate-500'}`}>{label}</div>
+  <div className={`rounded-2xl py-2.5 text-center ${variant === 'glass' ? 'bg-white/15' : 'bg-white'}`}>
+    <div className={`text-headline ${variant === 'glass' ? 'text-white' : 'text-slate-900'}`}>{value}</div>
+    <div className={`text-caption ${variant === 'glass' ? 'text-white/75' : 'text-slate-500'}`}>{label}</div>
   </div>
 );
 

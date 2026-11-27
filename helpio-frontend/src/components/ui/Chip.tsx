@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 
 const TONES = {
   light: {
-    active: 'border-indigo-600 bg-indigo-600 text-white',
-    idle: 'border-slate-200 bg-white text-slate-700',
+    active: 'bg-indigo-600 text-white',
+    idle: 'bg-slate-200/60 text-slate-800 active:bg-slate-200',
   },
   dark: {
-    active: 'border-white bg-white text-slate-900',
-    idle: 'border-white/20 bg-transparent text-white/80',
+    active: 'bg-white text-slate-900',
+    idle: 'bg-white/15 text-white active:bg-white/25',
   },
 };
 
@@ -22,14 +22,14 @@ interface Props {
   children: ReactNode;
 }
 
-/** Pill used for filters (toggle with `active`) and for compact action shortcuts. */
+/** iOS capsule used for filters (toggle with `active`) and quick picks: filled, no border, 36px tall. */
 const Chip = ({ active = false, onClick, icon, tone = 'light', disabled = false, children }: Props) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
     aria-pressed={onClick ? active : undefined}
-    className={`flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition active:scale-95 disabled:opacity-60 disabled:active:scale-100 ${
+    className={`flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-subhead font-medium whitespace-nowrap transition-colors disabled:opacity-50 ${
       active ? TONES[tone].active : TONES[tone].idle
     }`}
   >

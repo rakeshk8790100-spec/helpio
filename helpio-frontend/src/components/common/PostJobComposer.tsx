@@ -1,5 +1,5 @@
 import { Button } from 'antd';
-import { ArrowRight } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 interface Props {
   value: string;
@@ -9,17 +9,22 @@ interface Props {
   hint?: string;
 }
 
-/** Dark CTA card: describe a job in your own words; the post form fills itself in from it. */
+/** Describe a job in your own words (white card); the post form fills itself in from it. */
 const PostJobComposer = ({
   value,
   onChange,
   onSubmit,
-  title = "Can't find what you need?",
-  hint = 'Describe it in your own words. We fill in the job for you, and verified pros nearby send quotes.',
+  title = 'Describe your job',
+  hint = 'In your own words. We fill in the details, and verified pros nearby send quotes.',
 }: Props) => (
-  <section className="rounded-2xl bg-slate-900 p-4 text-white">
-    <div className="text-base font-semibold">{title}</div>
-    <div className="mt-0.5 text-xs text-white/70">{hint}</div>
+  <section className="rounded-3xl bg-white p-4">
+    <div className="flex items-center gap-2">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500 text-white">
+        <Sparkles size={17} />
+      </span>
+      <div className="text-headline text-slate-900">{title}</div>
+    </div>
+    <div className="mt-1.5 text-subhead text-slate-500">{hint}</div>
     <textarea
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -30,13 +35,12 @@ const PostJobComposer = ({
         }
       }}
       rows={2}
-      placeholder="e.g. kitchen tap leaking since yesterday"
+      placeholder="e.g. Kitchen tap leaking since yesterday"
       aria-label="Describe your job"
-      className="mt-3 w-full resize-none rounded-xl bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-white/40 focus:bg-white/15"
+      className="mt-3 w-full resize-none rounded-xl bg-slate-100 px-3.5 py-3 text-body text-slate-900 outline-none placeholder:text-slate-400"
     />
-    <Button type="primary" block size="large" className="!mt-2" onClick={onSubmit}>
+    <Button type="primary" block size="large" className="!mt-3" onClick={onSubmit}>
       {value.trim() ? 'Continue' : 'Post a job'}
-      <ArrowRight size={16} />
     </Button>
   </section>
 );

@@ -37,7 +37,7 @@ const JobMap = ({ area, jobs, center, height = 360 }: Props) => {
   const zoom = Math.max(10, Math.min(15, Math.round(15 - Math.log2(focus.radiusM / 600))));
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-100" style={{ height }}>
+    <div className="overflow-hidden rounded-2xl" style={{ height }}>
       <MapContainer center={[focus.latitude, focus.longitude]} zoom={zoom} scrollWheelZoom={false} className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -53,9 +53,9 @@ const JobMap = ({ area, jobs, center, height = 360 }: Props) => {
           >
             <Popup>
               <div className="min-w-40">
-                <div className="text-sm font-semibold text-slate-900">{job.title}</div>
-                <div className="mt-0.5 text-xs text-slate-500">{job.meta}</div>
-                <button type="button" onClick={job.onOpen} className="mt-2 text-xs font-semibold text-indigo-600">
+                <div className="text-subhead font-semibold text-slate-900">{job.title}</div>
+                <div className="mt-0.5 text-footnote text-slate-500">{job.meta}</div>
+                <button type="button" onClick={job.onOpen} className="mt-2 text-footnote font-semibold text-indigo-600">
                   View and quote →
                 </button>
               </div>

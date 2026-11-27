@@ -16,7 +16,7 @@ interface Props {
 
 /** Small rounded status label. Always carries text, never colour alone. */
 const StatusBadge = ({ label, tone = 'neutral' }: Props) => (
-  <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${TONES[tone]}`}>
+  <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-caption font-semibold ${TONES[tone]}`}>
     {label}
   </span>
 );

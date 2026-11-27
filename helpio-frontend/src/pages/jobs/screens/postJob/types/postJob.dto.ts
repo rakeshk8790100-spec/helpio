@@ -113,8 +113,17 @@ export type PostJobLayoutProps = WithStatus<{
   form: FormInstance<PostJobFormValues>;
   initialValues: Partial<PostJobFormValues>;
   onValuesChange: (changed: Partial<PostJobFormValues>) => void;
-  /** For the searchable category dropdown */
-  categories: { value: string; label: string; Icon: LucideIcon }[];
+  /** The chosen category, shown on the Category row (which opens the picker) */
+  category: { label: string; Icon: LucideIcon } | null;
+  /** Searchable category picker (a sheet) */
+  categoryPicker: {
+    open: boolean;
+    onOpen: () => void;
+    onClose: () => void;
+    query: string;
+    onQueryChange: (value: string) => void;
+    items: { value: string; label: string; Icon: LucideIcon; selected: boolean; onSelect: () => void }[];
+  };
   /** Quick budget picks under the amount; `value` is the current budget, `onPick(null)` leaves it to the pros */
   budget: { presets: number[]; value: number | null; onPick: (amount: number | null) => void };
   location: ComponentProps<typeof CurrentLocationButton>;
@@ -134,8 +143,10 @@ export type PostJobLayoutProps = WithStatus<{
   error?: string;
   onSaveDraft: () => void;
   onPost: () => void;
-  /** Saved drafts only */
-  onDeleteDraft: (() => void) | null;
+  /** Saved drafts only: ask first (action sheet), then delete */
+  deleteDraft: { confirming: boolean; onAsk: () => void; onCancel: () => void; onConfirm: () => void } | null;
+  /** A new job's details: back to the one-line description */
+  onBackToDescribe: (() => void) | null;
   /** Edit mode: leave without saving */
   onCancel: () => void;
   /** A job kept on this device from an earlier visit (typed before logging in) */

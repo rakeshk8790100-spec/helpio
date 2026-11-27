@@ -18,6 +18,7 @@ import { JOB_MEDIA } from '@/lib/media';
 import { formatINR } from '@/lib/utils';
 import { useDeleteJobMutation, useGetJobQuery, useInviteProviderMutation } from '@/pages/jobs/jobs.api';
 import { useGetProviderQuery } from '@/pages/pros/pros.api';
+import { useScreen } from '@/pages/main/screen.context';
 import { useAppSelector } from '@/redux';
 import { selectCurrentUser } from '@/redux/authSlice';
 import { useAssistJobMutation, useCreateJobMutation, useLazyReverseGeocodeQuery, useUpdateJobMutation } from './postJob.api';
@@ -107,6 +108,10 @@ const usePostJob = (onRestart: () => void): PostJobLayoutProps => {
   const [reviewOpen, setReviewOpen] = useState(() => Boolean(user && stored?.pendingSubmit));
   const [reviewNote, setReviewNote] = useState<string>();
   const [showRestored, setShowRestored] = useState(Boolean(stored));
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const categoryId = Form.useWatch('categoryId', form);
   const photos = useJobPhotos(draft.data?.attachments);
   // Unsaved changes: leaving asks first. A ref, so a save followed by navigation isn't blocked by a stale render.
   // Guests are never asked: their job is kept on the device.
@@ -572,7 +577,38 @@ const usePostJob = (onRestart: () => void): PostJobLayoutProps => {
       : null,
     askAddressLine: !address,
     savedAddressLine: address?.addressLine ?? null,
-    categories: categories.map((c) => ({ value: c.id, label: c.name, Icon: categoryIcon(c.icon) })),
+    category: (() => {
+      const picked = categories.find((c) => c.id === categoryId);
+      return picked ? { label: picked.name, Icon: categoryIcon(picked.icon) } : null;
+    })(),
+    categoryPicker: {
+      open: pickerOpen,
+      onOpen: () => {
+        setPickerQuery('');
+        setPickerOpen(true);
+      },
+      onClose: () => setPickerOpen(false),
+      query: pickerQuery,
+      onQueryChange: setPickerQuery,
+      items: categories
+        .filter((c) => {
+          const term = pickerQuery.trim().toLowerCase();
+          return !term || c.name.toLowerCase().includes(term) || c.skills.some((s) => s.name.toLowerCase().includes(term));
+        })
+        .map((c) => ({
+          value: c.id,
+          label: c.name,
+          Icon: categoryIcon(c.icon),
+          selected: c.id === categoryId,
+          onSelect: () => {
+            form.setFieldValue('categoryId', c.id);
+            void form.validateFields(['categoryId']).catch(() => undefined);
+            dirty.current = true;
+            stashSoon();
+            setPickerOpen(false);
+          },
+        })),
+    },
     budget: {
       presets: BUDGET_PRESETS,
       value: typeof budgetValue === 'number' ? budgetValue : null,
@@ -626,21 +662,28 @@ const usePostJob = (onRestart: () => void): PostJobLayoutProps => {
       message.success('Saved on this device. Log in when you post to keep it in My jobs.');
     },
     onPost: () => void onPost(),
-    onDeleteDraft:
+    deleteDraft:
       mode === 'draft' && jobId
-        ? async () => {
-            setSaving('delete');
-            try {
-              await deleteJob(jobId).unwrap();
-              message.success('Draft deleted.');
-              leave(RouterKeys.JOBS);
-            } catch (e) {
-              setError(apiErrorMessage(e));
-            } finally {
-              setSaving(null);
-            }
+        ? {
+            confirming: confirmDelete,
+            onAsk: () => setConfirmDelete(true),
+            onCancel: () => setConfirmDelete(false),
+            onConfirm: async () => {
+              setConfirmDelete(false);
+              setSaving('delete');
+              try {
+                await deleteJob(jobId).unwrap();
+                message.success('Draft deleted.');
+                leave(RouterKeys.JOBS);
+              } catch (e) {
+                setError(apiErrorMessage(e));
+              } finally {
+                setSaving(null);
+              }
+            },
           }
         : null,
+    onBackToDescribe: mode === 'new' ? () => setStep('describe') : null,
     onCancel: () => (jobId ? backToJob(jobId) : leave(RouterKeys.JOBS)),
     restored: showRestored ? { onStartOver: () => restartFresh() } : null,
     review: {
@@ -659,7 +702,28 @@ const usePostJob = (onRestart: () => void): PostJobLayoutProps => {
   };
 };
 
-const PostJob = ({ onRestart }: { onRestart: () => void }) => <PostJobForm {...usePostJob(onRestart)} />;
+const TOP_TITLES = { new: 'New job', draft: 'Finish your job', edit: 'Edit job' };
+
+/** The top bar: the Post tab's root while describing; a full-screen task (back, title, Save) on the details */
+const PostJob = ({ onRestart }: { onRestart: () => void }) => {
+  const props = usePostJob(onRestart);
+  const ready = props.status === 'ready' ? props : null;
+  const details = ready?.step === 'details';
+  useScreen(
+    details && ready
+      ? {
+          title: TOP_TITLES[ready.mode],
+          back: ready.onBackToDescribe ?? true,
+          hideTabs: true,
+          action:
+            ready.mode === 'edit'
+              ? null
+              : { label: 'Save', onPress: ready.onSaveDraft, loading: ready.saving === 'draft', disabled: ready.saving !== null },
+        }
+      : {},
+  );
+  return <PostJobForm {...props} />;
+};
 
 /** /jobs/new: post a custom job, continue a draft or edit a posted one (`?job=<id>`). "Start over" remounts it empty. */
 const PostJobPage = () => {

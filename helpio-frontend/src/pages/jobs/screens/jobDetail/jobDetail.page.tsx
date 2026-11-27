@@ -11,8 +11,9 @@ import { useJobPayment } from '@/hooks/useJobPayment';
 import { useJobProgress } from '@/hooks/useJobProgress';
 import { useJobReview } from '@/hooks/useJobReview';
 import { apiErrorMessage } from '@/lib/apiError';
-import { formatClock } from '@/lib/utils';
+import { formatClock, formatINR } from '@/lib/utils';
 import { jobsApi, useDeleteJobMutation, useGetJobQuery } from '@/pages/jobs/jobs.api';
+import { useScreen } from '@/pages/main/screen.context';
 import { useAcceptQuoteMutation, useDeclineQuoteMutation, useResetStartPinMutation } from './jobDetail.api';
 import type { JobDetailLayoutProps } from './types/jobDetail.dto';
 
@@ -28,6 +29,10 @@ const useJobDetail = (id: string): JobDetailLayoutProps => {
   const [resetPin, { isLoading: resetting }] = useResetStartPinMutation();
   const [deleteJob, { isLoading: deleting }] = useDeleteJobMutation();
   const [acting, setActing] = useState<{ quoteId: string; action: 'accept' | 'reject' } | null>(null);
+  // What the action sheet is asking about: hiring or declining a quote, or deleting the draft
+  const [asking, setAsking] = useState<
+    { kind: 'accept' | 'reject'; quoteId: string; providerLabel: string; amount: number } | { kind: 'delete' } | null
+  >(null);
   const proName = job?.hired?.providerLabel ?? 'Your pro';
   const progress = useJobProgress(id, 'customer', { skip: !job?.hired, otherName: proName });
   // All four stages approved: pay, and rate the pro
@@ -74,15 +79,7 @@ const useJobDetail = (id: string): JobDetailLayoutProps => {
       ? {
           onContinue: () => navigate(withQuery(RouterKeys.POST_JOB, { job: job.id })),
           deleting,
-          onDelete: async () => {
-            try {
-              await deleteJob(job.id).unwrap();
-              message.success('Draft deleted.');
-              void navigate(RouterKeys.JOBS, { replace: true });
-            } catch (e) {
-              message.error(apiErrorMessage(e));
-            }
-          },
+          onDelete: () => setAsking({ kind: 'delete' }),
         }
       : null,
     edit:
@@ -101,8 +98,8 @@ const useJobDetail = (id: string): JobDetailLayoutProps => {
               // Without an id (stale data) there's no profile to open, rather than a broken /pros/id link
               onOpenPro: quote.providerId ? () => navigate(toPath(RouterKeys.PRO_PROFILE, { id: quote.providerId })) : undefined,
               ...(isOpen && quote.status === QuoteStatus.PENDING && {
-                onAccept: answer(quote.id, 'accept', quote.providerLabel),
-                onReject: answer(quote.id, 'reject', quote.providerLabel),
+                onAccept: () => setAsking({ kind: 'accept', quoteId: quote.id, providerLabel: quote.providerLabel, amount: quote.amount }),
+                onReject: () => setAsking({ kind: 'reject', quoteId: quote.id, providerLabel: quote.providerLabel, amount: quote.amount }),
               }),
               acting: acting?.quoteId === quote.id ? acting.action : null,
             })),
@@ -147,10 +144,63 @@ const useJobDetail = (id: string): JobDetailLayoutProps => {
     })),
     onFindPros: job.status === JobStatus.OPEN ? () => navigate(withQuery(RouterKeys.SEARCH, job.categoryId ? { category: job.categoryId } : {})) : null,
     onBack: () => navigate(RouterKeys.JOBS),
+    confirm: !asking
+      ? null
+      : asking.kind === 'delete'
+        ? {
+            title: 'Delete this draft?',
+            message: 'Its details and photos are removed.',
+            actionLabel: 'Delete draft',
+            destructive: true,
+            onCancel: () => setAsking(null),
+            onConfirm: async () => {
+              setAsking(null);
+              try {
+                await deleteJob(job.id).unwrap();
+                message.success('Draft deleted.');
+                void navigate(RouterKeys.JOBS, { replace: true });
+              } catch (e) {
+                message.error(apiErrorMessage(e));
+              }
+            },
+          }
+        : asking.kind === 'accept'
+          ? {
+              title: `Hire ${asking.providerLabel} for ${formatINR(asking.amount)}?`,
+              message: 'The other quotes on this job are declined, and they get your address to come over.',
+              actionLabel: `Hire ${asking.providerLabel}`,
+              destructive: false,
+              onCancel: () => setAsking(null),
+              onConfirm: () => {
+                setAsking(null);
+                void answer(asking.quoteId, 'accept', asking.providerLabel)();
+              },
+            }
+          : {
+              title: `Decline ${asking.providerLabel}'s quote?`,
+              message: "They'll see it was declined. Other quotes stay open.",
+              actionLabel: 'Decline quote',
+              destructive: true,
+              onCancel: () => setAsking(null),
+              onConfirm: () => {
+                setAsking(null);
+                void answer(asking.quoteId, 'reject', asking.providerLabel)();
+              },
+            },
   };
 };
 
-const JobDetail = ({ id }: { id: string }) => <SuspenseWrapper><JobDetailLayout {...useJobDetail(id)} /></SuspenseWrapper>;
+/** The top bar: back to My jobs, and Edit while the job is open */
+const JobDetail = ({ id }: { id: string }) => {
+  const props = useJobDetail(id);
+  const edit = props.status === 'ready' ? props.edit : null;
+  useScreen({ title: 'Job', back: true, action: edit ? { label: 'Edit', onPress: edit.onEdit } : null });
+  return (
+    <SuspenseWrapper>
+      <JobDetailLayout {...props} />
+    </SuspenseWrapper>
+  );
+};
 
 /** /jobs/:id: the customer's job hub. Keyed by id so moving between jobs starts fresh. */
 const JobDetailPage = () => {

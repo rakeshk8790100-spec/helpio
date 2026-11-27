@@ -29,7 +29,7 @@ const EarningsCalculator = ({
   maxHours = 50,
 }: Props) => (
   <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-    <div className="text-xs font-medium text-white/60">Your skill</div>
+    <div className="text-footnote font-medium text-white/60">Your skill</div>
     <div className="scrollbar-none -mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
       {rates.map((r) => (
         <Chip key={r.skillId} tone="dark" active={r.skillId === skillId} onClick={() => onSkillChange(r.skillId)}>
@@ -39,9 +39,9 @@ const EarningsCalculator = ({
     </div>
 
     <label className="mt-4 block">
-      <span className="flex items-center justify-between text-xs font-medium text-white/60">
+      <span className="flex items-center justify-between text-footnote font-medium text-white/60">
         Hours per week
-        <span className="text-sm font-semibold text-white">{hours}h</span>
+        <span className="text-subhead font-semibold text-white">{hours}h</span>
       </span>
       <input
         type="range"
@@ -54,7 +54,7 @@ const EarningsCalculator = ({
     </label>
 
     <div className="mt-4 rounded-xl bg-linear-to-br from-indigo-500 to-violet-500 p-3 text-center">
-      <div className="text-[11px] text-white/80">Estimated monthly earnings</div>
+      <div className="text-caption text-white/80">Estimated monthly earnings</div>
       <div aria-live="polite" className="text-3xl font-bold text-white">
         ≈ {formatINR(monthlyEstimate)}
       </div>
@@ -62,7 +62,7 @@ const EarningsCalculator = ({
 
     <ul className="mt-4 grid grid-cols-2 gap-2">
       {benefits.map((b) => (
-        <li key={b} className="flex items-start gap-1.5 text-xs text-white/80">
+        <li key={b} className="flex items-start gap-1.5 text-footnote text-white/80">
           <CircleCheck size={14} className="mt-px shrink-0 text-emerald-400" />
           {b}
         </li>

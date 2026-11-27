@@ -51,7 +51,7 @@ const GoogleButton = ({ clientId, onCredential }: Props) => {
 
   if (failed) {
     return (
-      <div role="status" className="rounded-full border border-slate-200 px-4 py-3 text-center text-xs text-slate-500">
+      <div role="status" className="rounded-full border border-slate-200 px-4 py-3 text-center text-footnote text-slate-500">
         Google sign-in couldn't load. Use your email instead.
       </div>
     );

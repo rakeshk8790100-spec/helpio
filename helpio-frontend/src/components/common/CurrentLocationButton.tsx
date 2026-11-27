@@ -1,6 +1,7 @@
-import { Alert, Button } from 'antd';
+import { Button } from 'antd';
 import { CircleCheck, LocateFixed } from 'lucide-react';
 import type { Coordinates } from '@/common/CommonDto';
+import Notice from '@/components/ui/Notice';
 
 interface Props {
   coordinates: Coordinates | null;
@@ -14,7 +15,7 @@ interface Props {
 const CurrentLocationButton = ({ coordinates, locating, error, onLocate, onClear }: Props) => (
   <>
     {coordinates ? (
-      <div className="mb-3 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+      <div className="mb-3 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 text-subhead text-emerald-700">
         <span className="flex items-center gap-2">
           <CircleCheck size={16} />
           Current location added
@@ -28,7 +29,11 @@ const CurrentLocationButton = ({ coordinates, locating, error, onLocate, onClear
         Use my current location
       </Button>
     )}
-    {error && <Alert type="warning" showIcon title={error} className="!mb-3" />}
+    {error && (
+      <div className="mb-3">
+        <Notice tone="warning">{error}</Notice>
+      </div>
+    )}
   </>
 );
 

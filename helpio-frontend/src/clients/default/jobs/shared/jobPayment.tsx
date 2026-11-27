@@ -18,18 +18,18 @@ const JobPaymentBlock = ({ payment: p }: { payment: JobPaymentProps }) => {
   return (
     <section className={`rounded-2xl border p-4 ${tone.box}`}>
       <div className="flex items-start justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <span className="flex items-center gap-2 text-subhead font-semibold text-slate-900">
           <tone.Icon size={16} className={`shrink-0 ${tone.icon}`} />
           {p.title}
         </span>
         <StatusBadge label={p.badge.label} tone={p.badge.tone} />
       </div>
-      <div role="status" className="mt-1 text-xs text-slate-600">
+      <div role="status" className="mt-1 text-footnote text-slate-600">
         {p.confirming ? 'Checking your payment with Razorpay…' : p.text}
       </div>
 
       {p.lastError && (
-        <div role="alert" className="mt-3 flex gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div role="alert" className="mt-3 flex gap-2 rounded-xl bg-red-50 px-3 py-2 text-footnote text-red-700">
           <RotateCcw size={14} className="mt-0.5 shrink-0" />
           <span>
             <span className="font-semibold">Your last try didn't go through: </span>
@@ -51,7 +51,7 @@ const JobPaymentBlock = ({ payment: p }: { payment: JobPaymentProps }) => {
           >
             {p.pay.label}
           </Button>
-          <div className="mt-2 text-center text-[11px] text-slate-500">
+          <div className="mt-2 text-center text-caption text-slate-500">
             Secured by Razorpay. Helpio never sees your UPI PIN or bank login.
           </div>
         </>
@@ -59,10 +59,10 @@ const JobPaymentBlock = ({ payment: p }: { payment: JobPaymentProps }) => {
 
       {p.tries.length > 0 && (
         <div className={`mt-3 border-t pt-3 ${tone.divider}`}>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Payment tries</div>
+          <div className="text-caption font-semibold uppercase tracking-wider text-slate-500">Payment tries</div>
           <ul className="mt-2 flex flex-col gap-2">
             {p.tries.map((t) => (
-              <li key={t.id} className="flex flex-col gap-0.5 text-xs">
+              <li key={t.id} className="flex flex-col gap-0.5 text-footnote">
                 <span className="flex items-center gap-2">
                   <StatusBadge label={t.badge.label} tone={t.badge.tone} />
                   <span className="text-slate-500">{t.meta}</span>

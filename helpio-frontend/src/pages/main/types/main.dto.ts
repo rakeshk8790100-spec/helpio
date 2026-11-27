@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AuthUser } from '@/common/CommonDto';
 
-/* The app shell (header, page, bottom tabs) for customers, providers and visitors. */
+/* The app shell (top bar, page, bottom tabs) for customers, providers and visitors. */
 
 export interface MainTab {
   label: string;
@@ -12,17 +12,30 @@ export interface MainTab {
   onSelect: () => void;
 }
 
+/** The top bar: the logo on main screens, or back + title on detail screens */
+export type MainNav =
+  | { mode: 'root' }
+  | {
+      mode: 'detail';
+      title: string;
+      onBack: () => void;
+      action: { label: string; onPress: () => void; loading: boolean; disabled: boolean } | null;
+    };
+
 export interface MainLayoutProps {
+  nav: MainNav;
   onHome: () => void;
-  /** Signed in: the bell and the account menu; otherwise the "Log in" button (hidden on auth screens) */
+  /** Signed in: the bell and the avatar (opens Profile); otherwise "Log in" (hidden on auth screens) */
   user: AuthUser | null;
   bell: ReactNode;
-  onLogout: () => void;
+  onProfile: () => void;
   onLogin: (() => void) | null;
   /** Popups opened over any page: log-in, favourite services */
   overlays: ReactNode;
   /** The current page */
   content: ReactNode;
-  /** Hidden on log-in, sign-up and password pages, so the form has the screen */
+  /** Hidden on log-in pages and full-screen tasks (chat, posting a job) */
   tabs: MainTab[] | null;
+  /** The scrolling area's id, so the page can return to the top on navigation */
+  scrollId: string;
 }

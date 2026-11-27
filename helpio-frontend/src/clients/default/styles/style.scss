@@ -1,11 +1,11 @@
 
-// The Inter font loads from index.html (a <link> starts sooner than a CSS @import)
+// The app uses the device's system font (SF Pro on iPhone/Mac, Roboto on Android); Inter is only a fallback name
 
 // ── 2. SCSS variables (design tokens) ────────────────────────
 
 // Brand
-$color-primary:     #6366f1;
-$color-primary-hov: #4f46e5;
+$color-primary:     #4f46e5;
+$color-primary-hov: #4338ca;
 $color-secondary:   #8b5cf6;
 $color-accent:      #a78bfa;
 
@@ -16,21 +16,21 @@ $color-error:       #ef4444;
 $color-info:        #38bdf8;
 
 // Neutral scale
-$neutral-50:        #f9fafb;
-$neutral-100:       #f3f4f6;
-$neutral-200:       #e5e7eb;
-$neutral-300:       #d1d5db;
-$neutral-400:       #9ca3af;
-$neutral-500:       #6b7280;
-$neutral-600:       #4b5563;
-$neutral-700:       #374151;
-$neutral-800:       #1f2937;
-$neutral-900:       #111827;
+$neutral-50:        #f8fafc;
+$neutral-100:       #f1f5f9;
+$neutral-200:       #e2e8f0;
+$neutral-300:       #cbd5e1;
+$neutral-400:       #94a3b8;
+$neutral-500:       #64748b;
+$neutral-600:       #475569;
+$neutral-700:       #334155;
+$neutral-800:       #1e293b;
+$neutral-900:       #0f172a;
 
 // Surface / backgrounds
 $surface-light:     #ffffff;
 $surface-dark:      #0f0f17;
-$bg-light:          #f9fafb;
+$bg-light:          #f1f5f9;
 $bg-dark:           #050507;
 
 // Canvas (mobile shell)
@@ -39,10 +39,10 @@ $canvas-max-h:      844px;
 $canvas-radius:     32px;
 
 // Typography
-$font-sans:         'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+$font-sans:         -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, Inter, 'Helvetica Neue', Arial, sans-serif;
 $font-mono:         'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-$font-size-base:    14px;
-$line-height-base:  1.6;
+$font-size-base:    16px;
+$line-height-base:  1.4;
 
 // Spacing scale
 $space-1:  4px;
@@ -218,8 +218,8 @@ $breakpoint-xl: 1280px;
     box-sizing: border-box;
   }
 
+  // The root stays at the browser's 16px: Tailwind sizes text, spacing and radius in rem
   html {
-    font-size: $font-size-base;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -245,7 +245,7 @@ $breakpoint-xl: 1280px;
     font-weight: 700;
     line-height: 1.2;
     color: var(--text-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
   h1 { font-size: 2.25rem; }
@@ -329,16 +329,9 @@ $breakpoint-xl: 1280px;
 // ── 7. Ant Design overrides ───────────────────────────────────
 // Keep these minimal — prefer themeConfig.tsx for token changes
 
-.ant-btn-primary {
-  background: linear-gradient(135deg, $color-primary, $color-secondary) !important;
-  border: none !important;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35) !important;
-  @include transition(opacity box-shadow);
-
-  &:hover {
-    opacity: 0.92 !important;
-    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45) !important;
-  }
+// Primary buttons are flat (iOS): the tint colour from the theme, a little darker when pressed. No gradient or glow.
+.ant-btn-primary:not(:disabled):active {
+  background: $color-primary-hov !important;
 }
 
 // Antd form labels
@@ -347,9 +340,134 @@ $breakpoint-xl: 1280px;
   color: var(--text-heading);
 }
 
-// Antd input focus glow
-.ant-input:focus,
-.ant-input-affix-wrapper:focus,
-.ant-input-affix-wrapper-focused {
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+// Toasts: a compact capsule near the top, like an iOS banner
+.ant-message .ant-message-notice-content {
+  border-radius: $radius-full !important;
+  padding: 10px 16px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+  font-size: 15px;
+  font-weight: 500;
+  color: $neutral-900;
+}
+
+
+// ── 8. iOS grouped forms (FormSection) ────────────────────────
+// Each child of `.ios-group` is a row on a white rounded group, with a hairline separator inset from the left.
+// Form.Items inside become "label over value" rows with borderless inputs (variant="borderless").
+.ios-group {
+  overflow: hidden;
+  border-radius: 16px;
+  background: $surface-light;
+
+  > * {
+    position: relative;
+  }
+
+  > * + *::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 16px;
+    height: 1px;
+    background: rgba(203, 213, 225, 0.7);
+    z-index: 1;
+  }
+
+  > .ant-form-item {
+    margin: 0;
+    padding: 10px 16px 8px;
+  }
+
+  .ant-form-item-label {
+    padding: 0 0 2px !important;
+    line-height: 1.2;
+
+    > label {
+      height: auto;
+      font-size: 13px;
+      font-weight: 500;
+      color: $neutral-500;
+    }
+  }
+
+  .ant-form-item-optional {
+    color: $neutral-400 !important;
+  }
+
+  .ant-input-borderless,
+  .ant-input-affix-wrapper-borderless,
+  .ant-input-number-borderless {
+    padding-inline: 0 !important;
+  }
+
+  .ant-input-number-borderless .ant-input-number-input {
+    padding-inline: 0;
+  }
+
+  .ant-form-item-explain,
+  .ant-form-item-extra {
+    font-size: 13px;
+    padding-top: 2px;
+  }
+}
+
+
+// Two Form.Items side by side in one grouped row (e.g. pincode | area), split by a hairline
+.ios-group .ios-split {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+
+  > .ant-form-item {
+    margin: 0;
+    padding: 10px 16px 8px;
+  }
+
+  > .ant-form-item + .ant-form-item {
+    border-left: 1px solid rgba(203, 213, 225, 0.7);
+  }
+}
+
+// Padding for free content placed straight in a group (chips, maps, photo grids)
+.ios-group .ios-pad {
+  padding: 12px 16px;
+}
+
+
+// Inputs inside a grouped form lose their frame (the row is the frame), whatever their variant
+.ios-group {
+  .ant-input-outlined,
+  .ant-input-affix-wrapper-outlined,
+  .ant-input-number-outlined,
+  .ant-picker-outlined {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding-inline: 0 !important;
+  }
+
+  .ant-input-lg,
+  .ant-input-affix-wrapper-lg {
+    padding-block: 4px;
+  }
+
+  .ant-input-affix-wrapper .ant-input-prefix {
+    color: $neutral-500;
+    margin-inline-end: 6px;
+  }
+}
+
+
+// Borderless inputs stay frameless when focused too (the row or card around them is the frame)
+.ant-input-borderless,
+.ant-input-borderless:focus,
+.ant-input-borderless:focus-within,
+.ant-input-affix-wrapper-borderless:focus-within,
+.ant-input-number-borderless:focus-within {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }

@@ -46,7 +46,7 @@ const MilestoneTracker = ({ stages, variant = 'plain' }: Props) => {
         >
           <span className={`h-1.5 rounded-full transition ${segmentClass(s.status, glass, Boolean(s.overdue))}`} />
           <span
-            className={`flex items-center gap-0.5 text-[10px] font-medium ${
+            className={`flex items-center gap-0.5 text-caption font-medium ${
               glass ? 'text-white/80' : s.status === MilestoneStatus.PENDING ? 'text-slate-400' : 'text-slate-600'
             }`}
           >
@@ -56,7 +56,7 @@ const MilestoneTracker = ({ stages, variant = 'plain' }: Props) => {
             {s.percent}%
           </span>
           {s.timeLabel && (
-            <span className={`-mt-0.5 text-[10px] ${s.overdue ? 'font-semibold text-red-600' : glass ? 'text-white/70' : 'text-slate-400'}`}>
+            <span className={`-mt-0.5 text-caption ${s.overdue ? 'font-semibold text-red-600' : glass ? 'text-white/70' : 'text-slate-400'}`}>
               {s.timeLabel}
             </span>
           )}

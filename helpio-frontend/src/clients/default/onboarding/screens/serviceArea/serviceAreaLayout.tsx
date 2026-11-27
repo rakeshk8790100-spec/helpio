@@ -18,7 +18,7 @@ const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
 const Summary = ({ values }: { values: Partial<ServiceSetupFormValues> }) => {
   if (!values.days?.length || !values.start || !values.end || values.end <= values.start || !values.radiusM) return null;
   return (
-    <div role="status" className="rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+    <div role="status" className="rounded-xl bg-indigo-50 px-4 py-3 text-subhead text-indigo-900">
       You'll get jobs within <span className="font-semibold">{formatDistance(values.radiusM)}</span> of{' '}
       <span className="font-semibold">{values.areaName?.trim() || 'your area'}</span>,{' '}
       {formatDays(values.days)}, {formatTime(values.start)}–{formatTime(values.end)}.
@@ -35,7 +35,7 @@ const ServiceAreaLayout = (p: ServiceAreaLayoutProps) => {
       {!p.editing && <StepProgress steps={PROVIDER_SIGNUP_STEPS} current={3} />}
       <div>
         <div className="text-2xl font-bold text-slate-900">When and where do you work?</div>
-        <div className="mt-1 text-sm text-slate-600">You can change this any time.</div>
+        <div className="mt-1 text-subhead text-slate-600">You can change this any time.</div>
       </div>
 
       {p.loadError && (
@@ -55,7 +55,7 @@ const ServiceAreaLayout = (p: ServiceAreaLayoutProps) => {
         onFinish={p.onSubmit}
         className="flex flex-col gap-2"
       >
-        <section className="rounded-2xl border border-slate-100 p-4 shadow-sm">
+        <section className="rounded-2xl bg-white p-4">
           <div className="mb-3 text-base font-semibold text-slate-900">Working days and hours</div>
           <Form.Item name="days" rules={[{ required: true, type: 'array', min: 1, message: 'Pick at least one day' }]}>
             <ChipMultiSelect options={DAY_OPTIONS} ariaLabel="Working days" />
@@ -81,9 +81,9 @@ const ServiceAreaLayout = (p: ServiceAreaLayoutProps) => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-100 p-4 shadow-sm">
+        <section className="rounded-2xl bg-white p-4">
           <div className="text-base font-semibold text-slate-900">Where you're based</div>
-          <div className="mt-1 mb-3 text-xs text-slate-500">
+          <div className="mt-1 mb-3 text-footnote text-slate-500">
             Customers only ever see your approximate area, never your exact location.
           </div>
 
@@ -114,9 +114,9 @@ const ServiceAreaLayout = (p: ServiceAreaLayoutProps) => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-100 p-4 shadow-sm">
+        <section className="rounded-2xl bg-white p-4">
           <div className="text-base font-semibold text-slate-900">How far will you travel for a job?</div>
-          <div className="mt-1 mb-3 text-xs text-slate-500">Measured from where you're based.</div>
+          <div className="mt-1 mb-3 text-footnote text-slate-500">Measured from where you're based.</div>
           <Form.Item name="radiusM" className="!mb-0">
             <ChipSelect options={RADIUS_OPTIONS} ariaLabel="Service radius" />
           </Form.Item>

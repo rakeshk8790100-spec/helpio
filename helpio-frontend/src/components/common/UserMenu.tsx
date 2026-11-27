@@ -23,8 +23,8 @@ const UserMenu = ({ user, onLogout }: Props) => {
             disabled: true,
             label: (
               <div className="py-1">
-                <div className="text-sm font-semibold text-slate-900">{displayName}</div>
-                <div className="text-xs text-slate-500">
+                <div className="text-subhead font-semibold text-slate-900">{displayName}</div>
+                <div className="text-footnote text-slate-500">
                   {user.email} · {ROLE_LABEL[user.role]}
                 </div>
               </div>
@@ -35,7 +35,7 @@ const UserMenu = ({ user, onLogout }: Props) => {
         ],
       }}
     >
-      <button type="button" aria-label={`Account menu for ${displayName}`} className="rounded-full active:scale-95">
+      <button type="button" aria-label={`Account menu for ${displayName}`} className="rounded-full active:opacity-60">
         <Avatar name={displayName} src={user.avatarUrl} size="sm" />
       </button>
     </Dropdown>

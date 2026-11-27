@@ -64,13 +64,13 @@ const SkillPicker = ({
         aria-pressed={isSelected}
         disabled={!isSelected && full}
         onClick={() => onToggle(skill.id)}
-        className={`flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition active:scale-[.98] disabled:opacity-50 ${
+        className={`flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-subhead transition active:bg-slate-50 disabled:opacity-50 ${
           isSelected ? 'border-indigo-400 bg-indigo-50 font-medium text-indigo-700 ring-2 ring-indigo-100' : 'border-slate-200 text-slate-700'
         }`}
       >
         <span className="flex flex-col">
           {skill.name}
-          {showCategory && <span className="text-[11px] font-normal text-slate-500">{categoryOf.get(skill.id)?.name}</span>}
+          {showCategory && <span className="text-caption font-normal text-slate-500">{categoryOf.get(skill.id)?.name}</span>}
         </span>
         {isSelected && <Check size={16} className="shrink-0" />}
       </button>
@@ -86,7 +86,7 @@ const SkillPicker = ({
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Search services, e.g. geyser, CCTV"
           aria-label="Search services"
-          className="h-full flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+          className="h-full flex-1 bg-transparent text-subhead text-slate-900 outline-none placeholder:text-slate-400"
         />
         {query && (
           <button type="button" aria-label="Clear search" onClick={() => onQueryChange('')} className="text-slate-400">
@@ -101,7 +101,7 @@ const SkillPicker = ({
             {matches.map((skill) => tile(skill, true))}
           </div>
         ) : (
-          <div className="rounded-xl bg-slate-50 px-3 py-4 text-center text-sm text-slate-500">No match. Try another word.</div>
+          <div className="rounded-xl bg-slate-50 px-3 py-4 text-center text-subhead text-slate-500">No match. Try another word.</div>
         )
       ) : (
         <>
@@ -125,12 +125,12 @@ const SkillPicker = ({
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-900">{active.name}</span>
+              <span className="text-subhead font-semibold text-slate-900">{active.name}</span>
               <button
                 type="button"
                 onClick={() => onToggleCategory(active.id)}
                 disabled={!allPicked && full}
-                className="text-xs font-semibold text-indigo-600 disabled:text-slate-400"
+                className="text-footnote font-semibold text-indigo-600 disabled:text-slate-400"
               >
                 {allPicked ? `Clear ${active.name}` : `Select all ${active.skills.length}`}
               </button>
@@ -144,21 +144,21 @@ const SkillPicker = ({
 
       {selected.length > 0 && (
         <div className="flex flex-col gap-3">
-          <div className="text-sm font-semibold text-slate-900">Your services ({selected.length})</div>
+          <div className="text-subhead font-semibold text-slate-900">Your services ({selected.length})</div>
           {selected.map((item) => {
             const name = categoryOf.get(item.skillId)?.skills.find((s) => s.id === item.skillId)?.name ?? item.skillId;
             return (
-              <div key={item.skillId} className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+              <div key={item.skillId} className="rounded-2xl bg-white p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex flex-col">
-                    <span className="text-sm font-medium text-slate-900">{name}</span>
-                    <span className="text-[11px] text-slate-500">{categoryOf.get(item.skillId)?.name}</span>
+                    <span className="text-subhead font-medium text-slate-900">{name}</span>
+                    <span className="text-caption text-slate-500">{categoryOf.get(item.skillId)?.name}</span>
                   </span>
                   <button
                     type="button"
                     aria-label={`Remove ${name}`}
                     onClick={() => onToggle(item.skillId)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 active:scale-95"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 active:opacity-60"
                   >
                     <X size={16} />
                   </button>
@@ -171,8 +171,8 @@ const SkillPicker = ({
                   options={PROFICIENCY_OPTIONS}
                   aria-label={`${name} level`}
                 />
-                <div className="mt-1 text-[11px] text-slate-500">{PROFICIENCY_HINT[item.proficiency]}</div>
-                <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                <div className="mt-1 text-caption text-slate-500">{PROFICIENCY_HINT[item.proficiency]}</div>
+                <div className="mt-2 flex items-center gap-2 text-footnote text-slate-500">
                   <InputNumber
                     min={0}
                     max={60}

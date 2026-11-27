@@ -46,4 +46,13 @@ export type JobDetailLayoutProps = WithStatus<{
   /** Open jobs: find another pro to send it to */
   onFindPros: (() => void) | null;
   onBack: () => void;
+  /** Asks before hiring, declining or deleting (an iOS action sheet); null when nothing is being confirmed */
+  confirm: {
+    title: string;
+    message: string;
+    actionLabel: string;
+    destructive: boolean;
+    onConfirm: () => void;
+    onCancel: () => void;
+  } | null;
 }>;

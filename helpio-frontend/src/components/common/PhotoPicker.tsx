@@ -24,7 +24,7 @@ interface Props {
 const PhotoPicker = ({ items, max, onAdd, onRemove, disabled = false }: Props) => (
   <div className="grid grid-cols-3 gap-2">
     {items.map((item) => (
-      <div key={item.id} className="relative aspect-square overflow-hidden rounded-xl bg-slate-100">
+      <div key={item.id} className="relative aspect-square overflow-hidden rounded-2xl bg-slate-100">
         {item.isVideo ? (
           <div className="flex h-full items-center justify-center text-slate-500">
             <Video size={24} />
@@ -38,7 +38,7 @@ const PhotoPicker = ({ items, max, onAdd, onRemove, disabled = false }: Props) =
           </div>
         )}
         {item.error && (
-          <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-red-600/90 px-1.5 py-1 text-[10px] text-white">
+          <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-red-600/90 px-1.5 py-1 text-caption text-white">
             <CircleAlert size={11} />
             {item.error}
           </div>
@@ -48,22 +48,24 @@ const PhotoPicker = ({ items, max, onAdd, onRemove, disabled = false }: Props) =
             type="button"
             aria-label="Remove photo"
             onClick={() => onRemove(item.id)}
-            className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/70 text-white active:scale-95"
+            className="absolute top-0 right-0 flex h-11 w-11 items-start justify-end p-1.5 active:opacity-60"
           >
-            <X size={14} />
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/70 text-white backdrop-blur">
+              <X size={14} strokeWidth={2.5} />
+            </span>
           </button>
         )}
       </div>
     ))}
     {items.length < max && (
       <label
-        className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 ${
-          disabled ? 'opacity-50' : 'cursor-pointer active:scale-95'
+        className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl bg-slate-100 text-footnote font-medium text-indigo-600 ${
+          disabled ? 'opacity-50' : 'cursor-pointer active:opacity-60'
         }`}
       >
-        <ImagePlus size={20} />
+        <ImagePlus size={24} />
         Add photo
-        <span className="text-[10px] text-slate-400">
+        <span className="text-caption text-slate-400">
           {items.length}/{max}
         </span>
         <input

@@ -11,7 +11,7 @@ interface Props {
 
 /** Large avatar with a camera badge; tapping it picks a new photo. */
 const AvatarUpload = ({ name, src, uploading, onPick }: Props) => (
-  <label className={`relative inline-block shrink-0 ${uploading ? '' : 'cursor-pointer active:scale-95'}`}>
+  <label className={`relative inline-block shrink-0 ${uploading ? '' : 'cursor-pointer active:opacity-60'}`}>
     <Avatar name={name} src={src} size="xl" />
     {uploading && (
       <span className="absolute inset-0 flex items-center justify-center rounded-full bg-white/60">

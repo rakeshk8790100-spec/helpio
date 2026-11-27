@@ -8,6 +8,7 @@ import { JobStatus, LoginReason, UserRole } from '@/common/CommonEnum';
 import SuspenseWrapper from '@/components/wrapper/SuspenseWrapper';
 import { RouterKeys, toPath, withQuery } from '@/config/router/RouterKeys';
 import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useScreen } from '@/pages/main/screen.context';
 import { apiErrorMessage } from '@/lib/apiError';
 import { formatDays, formatShortDate, formatTime } from '@/lib/utils';
 import { useGetMyJobsQuery, useInviteProviderMutation } from '@/pages/jobs/jobs.api';
@@ -104,11 +105,15 @@ const useProviderProfile = (id: string, user: AuthUser | null): ProviderProfileL
   };
 };
 
-const ProviderProfile = ({ id, user }: { id: string; user: AuthUser | null }) => (
-  <SuspenseWrapper>
-    <ProviderProfileLayout {...useProviderProfile(id, user)} />
-  </SuspenseWrapper>
-);
+const ProviderProfile = ({ id, user }: { id: string; user: AuthUser | null }) => {
+  const props = useProviderProfile(id, user);
+  useScreen({ title: props.status === 'ready' ? props.provider.displayName : 'Pro', back: true });
+  return (
+    <SuspenseWrapper>
+      <ProviderProfileLayout {...props} />
+    </SuspenseWrapper>
+  );
+};
 
 /** /pros/:id: a pro's public profile. Keyed by id so the request sheet starts fresh per pro. */
 const ProviderProfilePage = () => {

@@ -25,23 +25,23 @@ const NearbyJobCard = ({ job, onOpen }: Props) => {
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm active:scale-[.98]"
+      className="flex w-full flex-col gap-2 rounded-2xl bg-white p-4 text-left active:bg-slate-50"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             {job.inviteStatus !== null && <StatusBadge label="Requested you" tone="brand" />}
             {job.isEmergency && <StatusBadge label="Urgent" tone="error" />}
-            {job.categoryName && <span className="text-[11px] font-medium text-slate-500">{job.categoryName}</span>}
+            {job.categoryName && <span className="text-caption font-medium text-slate-500">{job.categoryName}</span>}
           </div>
-          <div className="mt-1 line-clamp-2 text-sm font-semibold text-slate-900">{job.title}</div>
+          <div className="mt-1 line-clamp-2 text-subhead font-semibold text-slate-900">{job.title}</div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[10px] text-slate-500">Budget</div>
-          <div className="text-sm font-bold text-slate-900">{job.budget === null ? 'Open' : formatINR(job.budget)}</div>
+          <div className="text-caption text-slate-500">Budget</div>
+          <div className="text-subhead font-bold text-slate-900">{job.budget === null ? 'Open' : formatINR(job.budget)}</div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-footnote text-slate-500">
         <span className="flex items-center gap-1">
           <MapPin size={12} />
           {job.areaName ? `${distance} · ${job.areaName}` : distance}
@@ -53,7 +53,7 @@ const NearbyJobCard = ({ job, onOpen }: Props) => {
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-xs">
+      <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-footnote">
         <span className="text-slate-500">
           {job.quoteCount === 0 ? 'No quotes yet' : `${job.quoteCount} quote${job.quoteCount === 1 ? '' : 's'}`}
         </span>

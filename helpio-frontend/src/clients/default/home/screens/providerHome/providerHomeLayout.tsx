@@ -13,9 +13,9 @@ const ProviderHomeLayout = (p: ProviderHomeLayoutProps) => {
     <div className="flex flex-col gap-6">
       {/* ① Dark "for professionals" header with today's numbers */}
       <div className="-mx-5 -mt-5 bg-slate-900 px-5 pb-5 pt-6 text-white">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">For professionals</div>
+        <div className="text-caption font-semibold uppercase tracking-wider text-amber-300">For professionals</div>
         <div className="mt-1 text-xl font-bold">Hi, {p.firstName}</div>
-        <div className="mt-1 text-sm text-white/70">Here's your work at a glance.</div>
+        <div className="mt-1 text-subhead text-white/70">Here's your work at a glance.</div>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <StatTile variant="glass" label="This week" value={formatINR(p.earnings.week)} />
           <StatTile variant="glass" label="Wallet" value={formatINR(p.earnings.wallet)} />

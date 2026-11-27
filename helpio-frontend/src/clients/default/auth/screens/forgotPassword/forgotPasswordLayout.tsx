@@ -1,7 +1,8 @@
-import { Alert, Button, Form } from 'antd';
+import { Button, Form } from 'antd';
 import { MailCheck } from 'lucide-react';
 import { EmailField, OtpField, PasswordField } from '@/clients/default/auth/shared/authFields';
 import AuthHeader from '@/clients/default/auth/shared/authHeader';
+import { AlertBanner } from '@/components/ui';
 import { OTP_LENGTH, UserRole } from '@/common/CommonEnum';
 import type { ForgotPasswordLayoutProps } from '@/pages/auth/types/auth.dto';
 import { ResetStep } from '@/pages/auth/types/auth.enum';
@@ -17,12 +18,12 @@ const ForgotPasswordLayout = (p: ForgotPasswordLayoutProps) => (
       />
     ) : (
       <div className="flex flex-col items-start gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white">
           <MailCheck size={22} />
         </span>
         <div>
-          <div className="text-2xl font-bold text-slate-900">Check your email</div>
-          <div className="mt-1 text-sm text-slate-600">
+          <h1 className="text-largetitle text-slate-900">Check your email</h1>
+          <div className="mt-1 text-subhead text-slate-600">
             If <span className="font-medium text-slate-900">{p.email}</span> has a Helpio account, we've sent it a{' '}
             {OTP_LENGTH}-digit code.{' '}
             <button type="button" onClick={p.onChangeEmail} className="font-medium text-indigo-600">
@@ -33,9 +34,9 @@ const ForgotPasswordLayout = (p: ForgotPasswordLayoutProps) => (
       </div>
     )}
 
-    {p.error && <Alert type="error" showIcon title={p.error} />}
+    {p.error && <AlertBanner message={p.error} />}
 
-    <section className="rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <section>
       {p.step === ResetStep.EMAIL ? (
         <Form
           form={p.emailForm.form}
@@ -45,7 +46,9 @@ const ForgotPasswordLayout = (p: ForgotPasswordLayoutProps) => (
           initialValues={p.emailForm.initialValues}
           onFinish={p.emailForm.onSubmit}
         >
-          <EmailField />
+          <div className="ios-group mb-4">
+            <EmailField />
+          </div>
           <Button type="primary" htmlType="submit" size="large" block loading={p.emailForm.submitting}>
             Send code
           </Button>
@@ -59,12 +62,16 @@ const ForgotPasswordLayout = (p: ForgotPasswordLayoutProps) => (
           preserve={false}
           onFinish={p.resetForm.onSubmit}
         >
-          <OtpField />
-          <PasswordField label="New password" />
+          <div className="mb-4 rounded-2xl bg-white px-4 pt-3 pb-1">
+            <OtpField />
+          </div>
+          <div className="ios-group mb-4">
+            <PasswordField label="New password" />
+          </div>
           <Button type="primary" htmlType="submit" size="large" block loading={p.resetForm.submitting}>
             Reset password
           </Button>
-          <div className="mt-4 text-center text-sm text-slate-600">
+          <div className="mt-4 text-center text-subhead text-slate-500">
             Didn't get it? Check spam, or{' '}
             {p.resendIn > 0 ? (
               <span className="text-slate-500">resend in {p.resendIn}s</span>
@@ -78,11 +85,11 @@ const ForgotPasswordLayout = (p: ForgotPasswordLayoutProps) => (
       )}
     </section>
 
-    <div className="text-center text-sm text-slate-600">
+    <div className="text-center text-subhead text-slate-500">
       Remembered it?{' '}
-      <Button type="link" onClick={p.onBackToLogin} className="!px-0 !font-semibold">
+      <button type="button" onClick={p.onBackToLogin} className="-my-2 py-2 font-semibold text-indigo-600 active:opacity-60">
         Back to log in
-      </Button>
+      </button>
     </div>
   </div>
 );

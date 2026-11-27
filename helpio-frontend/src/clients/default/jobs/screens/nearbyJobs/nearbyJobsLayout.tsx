@@ -33,7 +33,7 @@ const NearbyJobsLayout = (p: NearbyJobsLayoutProps) => {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-600">For professionals</div>
+        <div className="text-caption font-semibold uppercase tracking-wider text-amber-600">For professionals</div>
         <h1 className="text-xl font-bold tracking-normal text-slate-900">{p.tab === ProJobsTab.NEW ? 'Jobs near you' : 'My jobs'}</h1>
       </div>
 
@@ -92,7 +92,7 @@ const NearbyJobsLayout = (p: NearbyJobsLayoutProps) => {
             ) : (
               <div className="flex flex-col gap-2">
                 <JobMap area={r.map.area} jobs={r.map.jobs} height={420} />
-                <div className="text-[11px] text-slate-500">
+                <div className="text-caption text-slate-500">
                   Circles show each job's approximate area. The exact address is shared only after you're hired.
                 </div>
               </div>

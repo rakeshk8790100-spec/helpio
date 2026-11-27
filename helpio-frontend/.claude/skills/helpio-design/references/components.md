@@ -11,6 +11,15 @@ All components are pure: data comes in through props and actions go out through 
 
 | Component | Purpose | Key props | Use instead of… |
 |---|---|---|---|
+| `LargeTitle` | The screen's h1 (iOS large title) with optional eyebrow, subtitle and trailing button | `title`, `subtitle?`, `eyebrow?`, `trailing?` | hand-written page titles |
+| `ListSection` | iOS inset grouped section: uppercase footnote header (+ action), white group, footer note | `title?`, `action?`, `footer?`, `variant?: 'list' \| 'card'` | bordered cards of rows |
+| `ListRow` | A grouped-list row: Settings-style 30px colour icon tile (or `leading`), title, subtitle, value, chevron / checkmark / trailing; draws its own inset separator | `Icon?`, `tint?`, `leading?`, `title`, `subtitle?`, `value?`, `trailing?`, `onClick?`, `selected?`, `destructive?` | `MenuRow` (now an alias), ad-hoc rows |
+| `Sheet` | iOS bottom sheet: grabber, centred title, Cancel/Done text buttons, scrolling body on the grey background, pinned safe-area footer | `open`, `onClose`, `title?`, `leading?`, `trailing?`, `footer?`, `tall?`, `surface?` | antd `Drawer`/`Modal` |
+| `ActionSheet` | iOS action sheet for confirmations and short action lists, Cancel apart | `open`, `onClose`, `title?`, `message?`, `actions` | `Popconfirm`, dropdown menus |
+| `SearchField` | Filled iOS search field (16px text, clear button); `onPress` makes it a button that opens search | `value`, `onChange`, `placeholder`, `onPress?` | hand-built search inputs |
+| `BottomBar` | The screen's main action pinned to the bottom over a frosted bar (safe area) | `note?`, `children` | sticky footer hacks |
+| `Notice` | Inline message: tone (info/success/warning/danger/ai/brand/kept/safe), icon, text, optional text action | `tone`, `title?`, `children`, `action?` | one-off coloured notice divs, antd `Alert` |
+| `FormSection` | Grouped form section (`.ios-group`): Form.Items become rows with borderless inputs | `title?`, `footer?`, `children` | labelled cards of inputs |
 | `SectionHeader` | Section title + optional "See all" action | `title`, `actionLabel?`, `onAction?` | hand-written section titles |
 | `HScroll` | Edge-to-edge horizontal snap carousel | `children` (give children `shrink-0 snap-start` + fixed width) | custom `overflow-x-auto` rows |
 | `Chip` | Filter toggle or compact shortcut pill | `active?`, `onClick?`, `icon?`, `tone?: 'light' \| 'dark'`, `children` | inline pill buttons |

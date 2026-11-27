@@ -16,6 +16,7 @@ import { estimateOptions, formatClock } from '@/lib/utils';
 import { pendingOnboardingPath } from '@/pages/auth/authRedirect';
 import { useAppSelector } from '@/redux';
 import { selectCurrentUser } from '@/redux/authSlice';
+import { useScreen } from '@/pages/main/screen.context';
 import { useCreateQuoteMutation, useDeclineInviteMutation, useGetNearbyJobQuery, useStartJobMutation, useWithdrawQuoteMutation } from './providerJob.api';
 import type { ProviderJobLayoutProps, ProviderQuoteProps, QuoteFormValues } from './types/providerJob.dto';
 
@@ -203,7 +204,16 @@ const useProviderJob = (id: string, user: AuthUser): ProviderJobLayoutProps => {
   };
 };
 
-const ProviderJob = ({ id, user }: { id: string; user: AuthUser }) => <SuspenseWrapper><ProviderJobLayout {...useProviderJob(id, user)} /></SuspenseWrapper>;
+/** The top bar: back to the jobs list, titled "Job" */
+const ProviderJob = ({ id, user }: { id: string; user: AuthUser }) => {
+  const props = useProviderJob(id, user);
+  useScreen({ title: 'Job', back: true });
+  return (
+    <SuspenseWrapper>
+      <ProviderJobLayout {...props} />
+    </SuspenseWrapper>
+  );
+};
 
 /** /pro/jobs/:id: a nearby job (masked) and the provider's quote. Keyed by id so the quote form resets per job. */
 const ProviderJobPage = () => {
