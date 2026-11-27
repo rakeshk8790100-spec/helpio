@@ -11,6 +11,14 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 /** Roles that sign themselves up; each has its own log-in and sign-up pages. */
 export type SelfServiceRole = typeof UserRole.CUSTOMER | typeof UserRole.PROVIDER;
 
+/** Why the log-in popup opened: the header's own button, or a guest action that needs an account */
+export const LoginReason = {
+  HEADER: 'header',
+  POST_JOB: 'post-job',
+  SEND_JOB: 'send-job',
+} as const;
+export type LoginReason = (typeof LoginReason)[keyof typeof LoginReason];
+
 /** New admins (and, when switched on, new customers and providers) wait for an admin's approval */
 export const ApprovalStatus = {
   APPROVED: 'approved',

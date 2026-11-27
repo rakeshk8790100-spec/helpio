@@ -23,6 +23,7 @@ export const ForgotPasswordLayout = lazy(() => import('@client/auth/screens/forg
 export const LoginModalLayout = lazy(() => import('@client/auth/screens/loginModal/loginModalLayout'));
 export const MyJobsLayout = lazy(() => import('@client/jobs/screens/myJobs/myJobsLayout'));
 export const JobDetailLayout = lazy(() => import('@client/jobs/screens/jobDetail/jobDetailLayout'));
+export const AllServicesLayout = lazy(() => import('@client/catalog/screens/allServices/allServicesLayout'));
 export const PostJobForm = lazy(() => import('@client/jobs/screens/postJob/postJobForm'));
 export const JobChatLayout = lazy(() => import('@client/jobs/screens/jobChat/jobChatLayout'));
 export const NearbyJobsLayout = lazy(() => import('@client/jobs/screens/nearbyJobs/nearbyJobsLayout'));

@@ -2,6 +2,8 @@
 export const RouterKeys = {
   HOME: '/',
   SEARCH: '/search',
+  /** Every service by category; tapping one posts a job for it */
+  SERVICES: '/services',
   PROFILE: '/profile',
   /** Provider: change skills, or service area and hours, after sign-up */
   PROFILE_SKILLS: '/profile/skills',

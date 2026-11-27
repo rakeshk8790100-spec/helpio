@@ -141,15 +141,20 @@ export interface RegisterLayoutProps {
 }
 
 export interface LoginModalLayoutProps {
-  /** null while the visitor is still choosing between customer and professional */
-  role: SelfServiceRole | null;
+  /** choose: customer or professional (the header's button); then log in, sign up, or add a missing name/mobile */
+  view: 'choose' | 'login' | 'signup' | 'profile';
+  /** Why a guest action asked for an account, shown above the form; null for the header's own button */
+  reason: { title: string; text: string } | null;
   onChoose: (role: SelfServiceRole) => void;
-  onBack: () => void;
+  /** Back to choosing customer or professional; null hides it */
+  onBack: (() => void) | null;
   onClose: () => void;
-  /** Goes to that audience's separate sign-up page */
+  /** From the choice step: customers sign up in the popup, professionals on their own page */
   onSignup: (role: SelfServiceRole) => void;
   /** Props for the log-in form of the chosen role */
   login: LoginLayoutProps;
+  signup: SignupLayoutProps;
+  profile: CompleteProfileLayoutProps;
 }
 
 /** Ask for the email, then for the emailed code and a new password */

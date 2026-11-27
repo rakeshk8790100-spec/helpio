@@ -1,4 +1,4 @@
-import { Button, Select, Skeleton } from 'antd';
+import { Button, Input, Select, Skeleton } from 'antd';
 import { LocateFixed, MapPin, MapPinned, Search, UsersRound } from 'lucide-react';
 import { ProviderCard } from '@/components/common';
 import { AlertBanner, Chip, EmptyState } from '@/components/ui';
@@ -57,14 +57,28 @@ const ProviderSearchLayout = (p: ProviderSearchLayoutProps) => (
         <div className="text-sm font-semibold text-indigo-900">Where do you need help?</div>
         <div className="text-xs text-indigo-800">We only show pros who travel to your area.</div>
         {p.needsLocation.error && <div className="text-xs text-red-600">{p.needsLocation.error}</div>}
-        <div className="grid w-full grid-cols-2 gap-2">
+        <div className={`grid w-full gap-2 ${p.needsLocation.onAddAddress ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <Button size="large" icon={<LocateFixed size={16} />} loading={p.locating} onClick={p.needsLocation.onUseCurrent}>
             Use my location
           </Button>
-          <Button type="primary" size="large" onClick={p.needsLocation.onAddAddress}>
-            Add address
-          </Button>
+          {p.needsLocation.onAddAddress && (
+            <Button type="primary" size="large" onClick={p.needsLocation.onAddAddress}>
+              Add address
+            </Button>
+          )}
         </div>
+        {p.needsLocation.onPincode && (
+          <Input.Search
+            size="large"
+            inputMode="numeric"
+            maxLength={6}
+            autoComplete="postal-code"
+            placeholder="Or enter your pincode"
+            enterButton="Search"
+            aria-label="Pincode"
+            onSearch={p.needsLocation.onPincode}
+          />
+        )}
       </section>
     )}
 

@@ -51,6 +51,8 @@ export interface ProviderSearchArgs {
   /** Only pros offering these services (e.g. the customer's favourites) */
   skillIds?: string[];
   addressId?: string;
+  /** 6-digit pincode (guests, who have no saved address) */
+  pincode?: string;
   latitude?: number;
   longitude?: number;
   page?: number;

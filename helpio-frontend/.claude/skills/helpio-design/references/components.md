@@ -47,12 +47,14 @@ All components are pure: data comes in through props and actions go out through 
 | `HelpioLogo` | Brand mark + "helpio" wordmark (header) | `size?: 'sm' \| 'md'` |
 | `SkillPicker` | Provider skills: search across the catalogue, category chips (icon + picked count), "Select all" per category, level (with a plain-language hint) and years per picked skill | see the component's props |
 | `categoryIcon(key)` | Catalogue category `icon` key → lucide icon (fallback `LayoutGrid`); used by `CategoryGrid` and `SkillPicker`. Add new keys in `categoryIcons.ts` | `key` |
+| `serviceIcon(name, fallback)` | A service's name → a fitting lucide icon ("Tap & leak repair" → a tap), else `fallback` (usually the category's icon); used by the All services page. Add keywords in `serviceIcons.ts` | `name`, `fallback` |
 | `UserMenu` | Signed-in header avatar with account details and Log out | `user`, `onLogout` |
 | `ActiveJobCard` | Gradient card for the hired job in progress: status, progress, next step, action, red Safety | `eyebrow`, `title`, `statusLabel`, `progressPct`, `nextStep`, `actionLabel`, `onAction`, `onSafety` |
 | `JobCard` | A customer's job in a list: status badge, meta line, amount on the right | `title`, `meta`, `badge`, `amount?`, `amountLabel?`, `urgent?`, `onClick` |
-| `NearbyJobCard` | Provider view of a job before hire: ~distance, area, "Asha K.", budget, my quote status | `job: NearbyJob`, `onOpen` |
+| `NearbyJobCard` | Provider view of a job before hire: ~distance, area, "Asha K." (hidden when `customerLabel` is empty, e.g. the public jobs board), budget, my quote status | `job: NearbyJob`, `onOpen` |
 | `ChecklistCard` | Dark provider checklist (done/pending/coming soon) with a locked-action note and one CTA | `title`, `items`, `lockedNote?`, `actionLabel?`, `onAction?` |
 | `CurrentLocationButton` | "Use my current location", or "added" with Remove; geolocation errors suggest the pincode (pair with `useCurrentLocation`) | `coordinates`, `locating`, `error?`, `onLocate`, `onClear` |
+| `LocationPickerMap` | Lazy OpenStreetMap with a fixed centre pin; dragging the map picks the exact spot (customer only, e.g. post job). Wrap in its own `Suspense` | `point`, `onMove(point)`, `height?` |
 | `PhotoPicker` | Up to `max` photos/videos as a thumbnail grid with add tile, upload spinner, error and remove | `items: PhotoItem[]`, `max`, `onAdd(files)`, `onRemove(id)`, `disabled?` |
 | `QuoteCard` | A provider's quote for the customer: "Ravi S.", proficiency, ~distance, price, note, Decline/Accept (optionally locked with a reason) | `quote: CustomerQuote`, `cheapest?`, `lockedNote?`, `onAccept?`, `onReject?` |
 | `JobMap` | OpenStreetMap (react-leaflet) with the provider's radius and approximate job circles only, never exact pins; popups open the job | `area`, `jobs: JobMapItem[]`, `center?`, `height?` |

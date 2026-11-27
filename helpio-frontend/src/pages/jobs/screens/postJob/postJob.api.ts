@@ -1,5 +1,5 @@
 import { toJob } from '@/common/CommonApi';
-import type { Job, JobAttachment } from '@/common/CommonDto';
+import type { Coordinates, Job, JobAttachment } from '@/common/CommonDto';
 import { baseApi, list, one } from '@/config/base_service/base.api';
 import { APIS } from '@/config/base_service/http.config';
 import { replaceUrlPlaceholders } from '@/lib/utils';
@@ -63,6 +63,15 @@ export const postJobApi = baseApi.injectEndpoints({
       transformResponse: toAttachment,
       invalidatesTags: (_r, _e, { jobId }) => [one('Jobs', jobId)],
     }),
+    /** Pincode and area for a point on the map (public); fields are null when unknown */
+    reverseGeocode: builder.query<{ pincode: string | null; areaName: string | null; addressLine: string | null }, Coordinates>({
+      query: ({ latitude, longitude }) => ({ url: APIS.GEO.REVERSE, params: { latitude, longitude } }),
+      transformResponse: (dto: { pincode: string | null; area_name: string | null; address_line: string | null }) => ({
+        pincode: dto.pincode,
+        areaName: dto.area_name,
+        addressLine: dto.address_line,
+      }),
+    }),
     deleteAttachment: builder.mutation<void, { jobId: string; attachmentId: string }>({
       query: ({ jobId, attachmentId }) => ({ url: replaceUrlPlaceholders(APIS.JOBS.ATTACHMENT, { jobId, attachmentId }), method: 'DELETE' }),
       invalidatesTags: (_r, _e, { jobId }) => [one('Jobs', jobId)],
@@ -71,4 +80,11 @@ export const postJobApi = baseApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useCreateJobMutation, useUpdateJobMutation, useAssistJobMutation, useAddAttachmentMutation, useDeleteAttachmentMutation } = postJobApi;
+export const {
+  useCreateJobMutation,
+  useUpdateJobMutation,
+  useAssistJobMutation,
+  useAddAttachmentMutation,
+  useDeleteAttachmentMutation,
+  useLazyReverseGeocodeQuery,
+} = postJobApi;

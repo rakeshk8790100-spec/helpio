@@ -15,6 +15,8 @@ export { default as JobCard } from './JobCard';
 // Loaded on demand: the map library is large and only a few provider screens show a map
 export const JobMap = lazy(() => import('./JobMap'));
 export type { JobMapItem } from './JobMap';
+/** Lazy too: leaflet is large */
+export const LocationPickerMap = lazy(() => import('./LocationPickerMap'));
 export { default as MilestoneTracker } from './MilestoneTracker';
 export type { TrackerStage } from './MilestoneTracker';
 export { default as NearbyJobCard } from './NearbyJobCard';
@@ -33,3 +35,4 @@ export { default as TrustStrip } from './TrustStrip';
 export { default as UserMenu } from './UserMenu';
 export { PROFICIENCY_LABEL } from './proficiency';
 export { categoryIcon } from './categoryIcons';
+export { serviceIcon } from './serviceIcons';

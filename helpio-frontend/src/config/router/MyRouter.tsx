@@ -4,9 +4,10 @@ import AuthWrapper from '@/components/wrapper/AuthWrapper';
 import AdminPage from '@/pages/admin/AdminPage';
 import { adminPublicRoutes, adminRoutes } from '@/pages/admin/route';
 import { authRoutes } from '@/pages/auth/route';
+import { catalogRoutes } from '@/pages/catalog/route';
 import { earningsRoutes } from '@/pages/earnings/route';
 import { homeRoutes } from '@/pages/home/route';
-import { customerJobRoutes, providerJobRoutes } from '@/pages/jobs/route';
+import { customerJobRoutes, guestJobRoutes, providerJobRoutes } from '@/pages/jobs/route';
 import MainPage from '@/pages/main/MainPage';
 import { comingSoonRoutes, notFoundRoutes } from '@/pages/main/route';
 import { onboardingRoutes } from '@/pages/onboarding/route';
@@ -37,15 +38,19 @@ const myRouter = createBrowserRouter([
       ...authRoutes,
       // Provider sign-up steps 2 and 3
       { element: <AuthWrapper roles={[UserRole.PROVIDER]} />, children: onboardingRoutes },
-      // Customers: post and follow jobs, find pros
-      { element: <AuthWrapper roles={[UserRole.CUSTOMER]} />, children: [...customerJobRoutes, ...prosSearchRoutes] },
+      // Customers and signed-out visitors: find pros and fill in a job; logging in is asked only to post it
+      { element: <AuthWrapper roles={[UserRole.CUSTOMER]} allowGuests />, children: [...guestJobRoutes, ...prosSearchRoutes, ...catalogRoutes] },
+      // Pros' public profiles: anyone
+      { element: <AuthWrapper allowGuests />, children: prosProfileRoutes },
+      // Customers: follow their jobs
+      { element: <AuthWrapper roles={[UserRole.CUSTOMER]} />, children: customerJobRoutes },
       // Providers: nearby jobs, hired jobs, their profile and earnings
       {
         element: <AuthWrapper roles={[UserRole.PROVIDER]} />,
         children: [...providerJobRoutes, ...providerProfileRoutes, ...earningsRoutes, ...comingSoonRoutes],
       },
-      // Both roles: own profile and pros' public profiles
-      { element: <AuthWrapper />, children: [...profileRoutes, ...prosProfileRoutes] },
+      // Both roles: own profile
+      { element: <AuthWrapper />, children: profileRoutes },
       ...notFoundRoutes,
     ],
   },

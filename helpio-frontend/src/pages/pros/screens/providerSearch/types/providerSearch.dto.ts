@@ -4,7 +4,7 @@ import type { ChipOption } from '@/components/ui';
 /* Search for pros: the layout's props. */
 
 export interface PlaceOption {
-  /** Saved address id, or "current" for the device location */
+  /** Saved address id, "current" for the device location, or "pincode" for the one a guest typed */
   value: string;
   label: string;
 }
@@ -19,8 +19,13 @@ export interface ProviderSearchLayoutProps {
   place: string;
   onPlaceChange: (value: string) => void;
   locating: boolean;
-  /** No saved address and no device location yet */
-  needsLocation: { onUseCurrent: () => void; onAddAddress: () => void; error?: string } | null;
+  /** No place to search near yet. Customers add an address; guests type a pincode (`onPincode`) instead. */
+  needsLocation: {
+    onUseCurrent: () => void;
+    onAddAddress: (() => void) | null;
+    onPincode: ((pincode: string) => void) | null;
+    error?: string;
+  } | null;
   results: WithStatus<{
     near: string | null;
     total: number;

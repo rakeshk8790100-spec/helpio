@@ -136,7 +136,7 @@ const useCustomerHome = (user: AuthUser): CustomerHomeLayoutProps => {
       // Catalogue mocks until a categories/services endpoint exists
       items: MOCK_CATEGORIES,
       onSelect: (c) => navigate(toPath(RouterKeys.CATEGORY, { id: c.id })),
-      onMore: () => navigate(RouterKeys.SEARCH),
+      onMore: () => navigate(RouterKeys.SERVICES),
     },
     myFavorites: favoriteTiles.length
       ? {

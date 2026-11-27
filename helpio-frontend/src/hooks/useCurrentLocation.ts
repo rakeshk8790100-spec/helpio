@@ -14,9 +14,11 @@ const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
 
 /**
  * "Use my current location": browser geolocation with friendly errors. `saved` is shown until the
- * user locates again or clears it. Pincode and area stay the fallback.
+ * user locates again or clears it. Pincode and area stay the fallback. `onSet` takes a spot picked on a map.
  */
-export const useCurrentLocation = (saved: Coordinates | null): ComponentProps<typeof CurrentLocationButton> => {
+export const useCurrentLocation = (
+  saved: Coordinates | null,
+): ComponentProps<typeof CurrentLocationButton> & { onSet: (point: Coordinates) => void } => {
   // undefined until the user locates or clears, so a saved location shows when they come back
   const [picked, setPicked] = useState<Coordinates | null | undefined>(undefined);
   const [locating, setLocating] = useState(false);
@@ -46,5 +48,9 @@ export const useCurrentLocation = (saved: Coordinates | null): ComponentProps<ty
       );
     },
     onClear: () => setPicked(null),
+    onSet: (point) => {
+      setError(undefined);
+      setPicked(point);
+    },
   };
 };

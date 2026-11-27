@@ -1,8 +1,7 @@
 import { BriefcaseBusiness, ClipboardList, Home, PlusCircle, Search, UserRound, Wallet } from 'lucide-react';
-import { useCallback, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useGetMeQuery, useLogoutMutation } from '@/common/CommonApi';
-import { UserRole } from '@/common/CommonEnum';
+import { LoginReason, UserRole } from '@/common/CommonEnum';
 import { NotificationBell } from '@/components/common';
 import { RouterKeys } from '@/config/router/RouterKeys';
 import { LoginModalPage } from '@/pages/auth';
@@ -16,18 +15,26 @@ import {
   selectFavoritesPromptPending,
   selectToken,
 } from '@/redux/authSlice';
+import { loginPromptOpened, selectLoginPrompt } from '@/redux/loginPromptSlice';
 import MainLayout from '@client/main/mainLayout';
 import { useNotifications } from './main.notifications';
 
-/** Customers (and signed-out visitors) book and track jobs; providers find work and get paid. */
-const CUSTOMER_TABS = [
+/** Customers book and track jobs; providers find work and get paid. */
+const CUSTOMER_TABS: { label: string; path: string; Icon: typeof Home }[] = [
   { label: 'Home', path: RouterKeys.HOME, Icon: Home },
   { label: 'Search', path: RouterKeys.SEARCH, Icon: Search },
   { label: 'Post', path: RouterKeys.POST_JOB, Icon: PlusCircle },
   { label: 'My jobs', path: RouterKeys.JOBS, Icon: ClipboardList },
   { label: 'Profile', path: RouterKeys.PROFILE, Icon: UserRound },
 ];
-const PROVIDER_TABS = [
+/** Signed-out visitors: every tab opens without logging in; it's asked for only when an action needs an
+ * account (posting a job) */
+const GUEST_TABS: typeof CUSTOMER_TABS = [
+  { label: 'Home', path: RouterKeys.HOME, Icon: Home },
+  { label: 'Search', path: RouterKeys.SEARCH, Icon: Search },
+  { label: 'Post', path: RouterKeys.POST_JOB, Icon: PlusCircle },
+];
+const PROVIDER_TABS: typeof CUSTOMER_TABS = [
   { label: 'Home', path: RouterKeys.HOME, Icon: Home },
   { label: 'Jobs', path: RouterKeys.PRO_JOBS, Icon: BriefcaseBusiness },
   { label: 'Earnings', path: RouterKeys.PRO_EARNINGS, Icon: Wallet },
@@ -50,8 +57,8 @@ const MainPage = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [logout] = useLogoutMutation();
-  const [loginOpen, setLoginOpen] = useState(false);
   const dispatch = useAppDispatch();
+  const loginPrompt = useAppSelector(selectLoginPrompt);
   const favoritesPending = useAppSelector(selectFavoritesPromptPending);
   const favoritesEditing = useAppSelector(selectFavoritesEditorOpen);
   // Customers: edit from the profile or home, or the popup once after each sign-in while it's still open
@@ -63,12 +70,11 @@ const MainPage = () => {
         : favoritesPending && user.favoritesPromptOpen
           ? 'add'
           : null;
-  const closeLogin = useCallback(() => setLoginOpen(false), []);
   // Refresh the stored user (and validate the token) once per visit
   useGetMeQuery(undefined, { skip: !token });
 
   const onAuthScreen = AUTH_SCREENS.includes(pathname);
-  const tabs = user?.role === UserRole.PROVIDER ? PROVIDER_TABS : CUSTOMER_TABS;
+  const tabs = !user ? GUEST_TABS : user.role === UserRole.PROVIDER ? PROVIDER_TABS : CUSTOMER_TABS;
   // The most specific tab for this page lights up: "/jobs/new" is Post, "/jobs/42" is My jobs
   const activePath = tabs
     .map((tab) => tab.path)
@@ -86,10 +92,10 @@ const MainPage = () => {
         await logout();
         void navigate(RouterKeys.HOME);
       }}
-      onLogin={onAuthScreen ? null : () => setLoginOpen(true)}
+      onLogin={onAuthScreen ? null : () => dispatch(loginPromptOpened(LoginReason.HEADER))}
       overlays={
         <>
-          {loginOpen && !user && <LoginModalPage onClose={closeLogin} />}
+          {loginPrompt.open && loginPrompt.reason && <LoginModalPage reason={loginPrompt.reason} />}
           {user && favoritesMode && (
             <FavoritesPage
               key={favoritesMode}

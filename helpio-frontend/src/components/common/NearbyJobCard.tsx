@@ -46,10 +46,12 @@ const NearbyJobCard = ({ job, onOpen }: Props) => {
           <MapPin size={12} />
           {job.areaName ? `${distance} · ${job.areaName}` : distance}
         </span>
-        <span className="flex items-center gap-1">
-          <UserRound size={12} />
-          {job.customerLabel}
-        </span>
+        {job.customerLabel && (
+          <span className="flex items-center gap-1">
+            <UserRound size={12} />
+            {job.customerLabel}
+          </span>
+        )}
       </div>
       <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-xs">
         <span className="text-slate-500">

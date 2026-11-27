@@ -1,7 +1,8 @@
 import type { FormInstance } from 'antd';
+import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import type { Coordinates, WithStatus } from '@/common/CommonDto';
-import type { CurrentLocationButton, PhotoPicker } from '@/components/common';
+import type { CurrentLocationButton, PhotoItem, PhotoPicker } from '@/components/common';
 import type { ChipOption } from '@/components/ui';
 import type { WhenDay, WhenSlot } from './postJob.enum';
 
@@ -68,6 +69,24 @@ export interface PostJobFormValues {
 
 export type PostJobMode = 'new' | 'draft' | 'edit';
 
+/** "Review your job" before posting (the checkout step): what pros will see, then Post, or log in and post for a guest */
+export interface PostJobReviewProps {
+  open: boolean;
+  title: string;
+  /** Label → value, only what's filled in */
+  rows: { label: string; value: string }[];
+  photos: PhotoItem[];
+  invitee: string | null;
+  /** Guests: posting needs an account, asked for right after this */
+  needsLogin: boolean;
+  /** e.g. the log-in popup was closed: the job is still saved on this device */
+  note?: string;
+  posting: boolean;
+  error?: string;
+  onConfirm: () => void;
+  onEdit: () => void;
+}
+
 export type PostJobLayoutProps = WithStatus<{
   /** A new job, a saved draft, or a posted job being changed */
   mode: PostJobMode;
@@ -82,8 +101,8 @@ export type PostJobLayoutProps = WithStatus<{
     onSkip: () => void;
     loading: boolean;
   };
-  /** The form was filled in from the customer's words: "ai" (Claude) or "keywords" */
-  suggestion: { source: 'ai' | 'keywords'; onStartOver: () => void } | null;
+  /** One note above the form: the job was kept on this device, or filled in from their words (AI or keywords) */
+  notice: { tone: 'kept' | 'ai' | 'keywords'; text: string; onStartOver: () => void } | null;
   /** Posting for a chosen pro: the job is sent to them once posted */
   invitee: string | null;
   /** Saved addresses as quick picks; `selectedId` null means "somewhere else" */
@@ -94,8 +113,13 @@ export type PostJobLayoutProps = WithStatus<{
   form: FormInstance<PostJobFormValues>;
   initialValues: Partial<PostJobFormValues>;
   onValuesChange: (changed: Partial<PostJobFormValues>) => void;
-  categories: ChipOption<string>[];
+  /** For the searchable category dropdown */
+  categories: { value: string; label: string; Icon: LucideIcon }[];
+  /** Quick budget picks under the amount; `value` is the current budget, `onPick(null)` leaves it to the pros */
+  budget: { presets: number[]; value: number | null; onPick: (amount: number | null) => void };
   location: ComponentProps<typeof CurrentLocationButton>;
+  /** Once a location is set (and no saved address is picked): drag the map to the exact spot; the address fills in */
+  map: { point: Coordinates; onMove: (point: Coordinates) => void; filling: boolean; filled: boolean } | null;
   when: {
     dayOptions: ChipOption<WhenDay>[];
     slotOptions: ChipOption<WhenSlot>[];
@@ -114,4 +138,7 @@ export type PostJobLayoutProps = WithStatus<{
   onDeleteDraft: (() => void) | null;
   /** Edit mode: leave without saving */
   onCancel: () => void;
+  /** A job kept on this device from an earlier visit (typed before logging in) */
+  restored: { onStartOver: () => void } | null;
+  review: PostJobReviewProps;
 }>;

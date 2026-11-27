@@ -71,12 +71,17 @@ def place_from_address(address: CustomerAddress) -> Place:
 
 class ProviderDirectory:
     def resolve_place(
-        self, db: Session, user: AuthUser, *, address_id: str | None,
+        self, db: Session, user: AuthUser | None, *, address_id: str | None,
         latitude: float | None, longitude: float | None, pincode: str | None,
     ) -> Place | None:
-        """An explicit point or pincode wins, then the chosen saved address, then the default address."""
+        """An explicit point or pincode wins, then the chosen saved address, then the default address.
+        A guest (no user) has no saved addresses: only a point or pincode places them."""
         if (latitude is not None and longitude is not None) or pincode:
             return Place(latitude, longitude, pincode, None)
+        if user is None:
+            if address_id:
+                raise AddressNotFoundError
+            return None
         addresses = list_addresses(db, user.id)
         if address_id:
             address = next((item for item in addresses if item.id == address_id), None)

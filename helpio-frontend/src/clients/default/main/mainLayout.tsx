@@ -42,7 +42,8 @@ const MainLayout = (p: MainLayoutProps) => (
       <Content className="!min-h-0 !flex-1 !overflow-y-auto !bg-white !px-5 !py-5">{p.content}</Content>
 
       <Footer hidden={!p.tabs} className="!shrink-0 !border-t !border-slate-200 !bg-white !p-0">
-        <nav aria-label="Bottom navigation" className={p.tabs?.length === 5 ? 'grid grid-cols-5' : 'grid grid-cols-4'}>
+        {/* As many equal columns as tabs: 3 for guests, 4 for providers, 5 for customers */}
+        <nav aria-label="Bottom navigation" className="grid grid-flow-col auto-cols-fr">
           {p.tabs?.map(({ label, path, Icon, active, onSelect }) => (
             <a
               key={path}

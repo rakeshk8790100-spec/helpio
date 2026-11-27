@@ -28,6 +28,9 @@ EMERGENCY = re.compile(
 )
 # Per customer and process: plenty for real posting, too few to run up a bill
 AI_CALLS_PER_HOUR = 20
+# Signed-out visitors trying the post form: per network address, and all of them together, so a guest can't run up a bill
+GUEST_AI_CALLS_PER_HOUR = 10
+ALL_GUESTS_AI_CALLS_PER_HOUR = 300
 CATALOG_SECONDS = 300
 MAX_TITLE = 120
 MAX_DESCRIPTION = 2000
@@ -93,6 +96,8 @@ class _RateLimit:
 
 _catalog = _Catalog()
 _rate_limit = _RateLimit(AI_CALLS_PER_HOUR)
+_guest_rate_limit = _RateLimit(GUEST_AI_CALLS_PER_HOUR)
+_all_guests_rate_limit = _RateLimit(ALL_GUESTS_AI_CALLS_PER_HOUR)
 
 
 def system_prompt(categories: tuple[CategoryInfo, ...]) -> str:
@@ -124,19 +129,26 @@ class JobAssistService:
     def __init__(self, *, ai: StructuredModel | None = None) -> None:
         self._ai = ai
 
-    def assist(self, db: Session, user: AuthUser, text: str) -> AssistJobResponse:
-        user_id = user.id
+    def assist(self, db: Session, user: AuthUser | None, text: str, *, guest_key: str | None = None) -> AssistJobResponse:
+        """`user` is the signed-in customer, or None for a guest identified by `guest_key` (their network address)."""
+        user_id = user.id if user is not None else None
         categories = _catalog.get(db)
         # Claude can take a few seconds: give the database connection back to the pool first
         db.rollback()
         ai = self._ai or get_ai_client()
-        if ai is not None and _rate_limit.allow(user_id):
+        if ai is not None and self._allowed(user_id, guest_key):
             draft = ai.parse(
                 system=system_prompt(categories), text=f"<customer_text>\n{text}\n</customer_text>", output=JobDraft
             )
             if draft is not None:
                 return self._from_draft(draft, text, categories)
         return self._from_keywords(text, categories)
+
+    @staticmethod
+    def _allowed(user_id: str | None, guest_key: str | None) -> bool:
+        if user_id is not None:
+            return _rate_limit.allow(user_id)
+        return _guest_rate_limit.allow(guest_key or "unknown") and _all_guests_rate_limit.allow("all")
 
     def _from_draft(self, draft: JobDraft, text: str, categories: tuple[CategoryInfo, ...]) -> AssistJobResponse:
         by_id = {item.id: item for item in categories}

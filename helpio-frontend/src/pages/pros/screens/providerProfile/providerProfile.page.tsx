@@ -4,10 +4,10 @@ import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { ProviderProfileLayout } from '@/clients';
 import type { AuthUser } from '@/common/CommonDto';
-import { JobStatus, UserRole } from '@/common/CommonEnum';
-import { PageSkeleton } from '@/components/ui';
+import { JobStatus, LoginReason, UserRole } from '@/common/CommonEnum';
 import SuspenseWrapper from '@/components/wrapper/SuspenseWrapper';
 import { RouterKeys, toPath, withQuery } from '@/config/router/RouterKeys';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { apiErrorMessage } from '@/lib/apiError';
 import { formatDays, formatShortDate, formatTime } from '@/lib/utils';
 import { useGetMyJobsQuery, useInviteProviderMutation } from '@/pages/jobs/jobs.api';
@@ -16,13 +16,18 @@ import { useAppSelector } from '@/redux';
 import { selectCurrentUser } from '@/redux/authSlice';
 import type { ProviderProfileLayoutProps } from './types/providerProfile.dto';
 
-/** /pros/:id: a pro's public profile. Customers can send them one of their open jobs, or post a new one for them. */
-const useProviderProfile = (id: string, user: AuthUser): ProviderProfileLayoutProps => {
+/**
+ * /pros/:id: a pro's public profile. Customers can send them one of their open jobs, or post a new one for them.
+ * Guests see it too and can post a job for the pro (logging in only to post), or log in to send one they posted.
+ */
+const useProviderProfile = (id: string, user: AuthUser | null): ProviderProfileLayoutProps => {
   const navigate = useNavigate();
   const { message } = App.useApp();
-  const isCustomer = user.role === UserRole.CUSTOMER;
+  const requireLogin = useRequireLogin();
+  // Guests get the customer's view: posting a job for this pro is open to them
+  const isCustomer = !user || user.role === UserRole.CUSTOMER;
   const { data: pro, error, isLoading, refetch } = useGetProviderQuery({ id });
-  const myJobs = useGetMyJobsQuery(undefined, { skip: !isCustomer });
+  const myJobs = useGetMyJobsQuery(undefined, { skip: !user || user.role !== UserRole.CUSTOMER });
   const [invite, { isLoading: sending }] = useInviteProviderMutation();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pickedJobId, setPickedJobId] = useState<string | null>(null);
@@ -41,7 +46,7 @@ const useProviderProfile = (id: string, user: AuthUser): ProviderProfileLayoutPr
     status: 'ready',
     provider: pro,
     hours: slot ? `${formatDays(pro.availability.map((s) => s.day))}, ${formatTime(slot.start)}–${formatTime(slot.end)}` : null,
-    isOwnProfile: user.id === pro.id,
+    isOwnProfile: user?.id === pro.id,
     onBack: () => (window.history.length > 1 ? navigate(-1) : navigate(RouterKeys.SEARCH)),
     request: isCustomer
       ? {
@@ -52,7 +57,9 @@ const useProviderProfile = (id: string, user: AuthUser): ProviderProfileLayoutPr
           },
           onClose: () => setSheetOpen(false),
           providerName: name,
-          jobs: myJobs.isLoading
+          jobs: !user
+            ? { status: 'ready', items: [] }
+            : myJobs.isLoading
             ? { status: 'loading' }
             : !myJobs.data
               ? { status: 'error', message: apiErrorMessage(myJobs.error), onRetry: myJobs.refetch }
@@ -90,12 +97,14 @@ const useProviderProfile = (id: string, user: AuthUser): ProviderProfileLayoutPr
                 ...(pro.categories.length === 1 && pro.categories[0] && { category: pro.categories[0].id }),
               }),
             ),
+          // Signing in brings their jobs in (the query starts once there's a user)
+          onLogIn: user ? null : () => void requireLogin(LoginReason.SEND_JOB),
         }
       : null,
   };
 };
 
-const ProviderProfile = ({ id, user }: { id: string; user: AuthUser }) => (
+const ProviderProfile = ({ id, user }: { id: string; user: AuthUser | null }) => (
   <SuspenseWrapper>
     <ProviderProfileLayout {...useProviderProfile(id, user)} />
   </SuspenseWrapper>
@@ -105,7 +114,7 @@ const ProviderProfile = ({ id, user }: { id: string; user: AuthUser }) => (
 const ProviderProfilePage = () => {
   const { id = '' } = useParams();
   const user = useAppSelector(selectCurrentUser);
-  return user ? <ProviderProfile key={id} id={id} user={user} /> : <PageSkeleton />;
+  return <ProviderProfile key={id} id={id} user={user} />;
 };
 
 export default ProviderProfilePage;

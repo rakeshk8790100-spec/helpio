@@ -20,10 +20,12 @@ interface LoginOptions {
   onNavigate?: () => void;
   /** Replaces the jump to the other audience's log-in page (the popup switches in place) */
   onSwitchAudience?: () => void;
+  /** Replaces the jump to the sign-up page (the popup signs up in place) */
+  onSignup?: () => void;
 }
 
 /** /login and /pro/login behaviour (reads `?next=` and `?email=`). The page redirects once signed in. */
-export const useLogin = (audience: SelfServiceRole, { onNavigate, onSwitchAudience }: LoginOptions = {}): LoginLayoutProps => {
+export const useLogin = (audience: SelfServiceRole, { onNavigate, onSwitchAudience, onSignup }: LoginOptions = {}): LoginLayoutProps => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
@@ -55,10 +57,12 @@ export const useLogin = (audience: SelfServiceRole, { onNavigate, onSwitchAudien
       void navigate(typeof email === 'string' && email.trim() ? withQuery(pages.forgot, { email: email.trim() }) : pages.forgot);
     },
     // Customers come back to what they were opening; providers always continue into onboarding
-    onSignup: () => {
-      onNavigate?.();
-      void navigate(next && audience === UserRole.CUSTOMER ? withQuery(pages.signup, { next }) : pages.signup);
-    },
+    onSignup:
+      onSignup ??
+      (() => {
+        onNavigate?.();
+        void navigate(next && audience === UserRole.CUSTOMER ? withQuery(pages.signup, { next }) : pages.signup);
+      }),
     onSwitchAudience: onSwitchAudience ?? (() => navigate(pages.other)),
   };
 };

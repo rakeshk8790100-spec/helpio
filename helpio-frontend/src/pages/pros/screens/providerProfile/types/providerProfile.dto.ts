@@ -15,6 +15,8 @@ export interface RequestSheetProps {
   error?: string;
   onSend: () => void;
   onPostNew: () => void;
+  /** Guests: log in (popup) to pick from jobs they already posted; null once signed in */
+  onLogIn: (() => void) | null;
 }
 
 export type ProviderProfileLayoutProps = WithStatus<{

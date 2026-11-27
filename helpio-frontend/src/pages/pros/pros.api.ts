@@ -48,6 +48,7 @@ export const prosApi = baseApi.injectEndpoints({
           ...(a.q && { q: a.q }),
           ...(a.categoryId && { category_id: a.categoryId }),
           ...(a.addressId && { address_id: a.addressId }),
+          ...(a.pincode && { pincode: a.pincode }),
           ...(a.latitude !== undefined && a.longitude !== undefined && { latitude: a.latitude, longitude: a.longitude }),
           ...(a.page && a.page > 1 && { page: a.page }),
         },

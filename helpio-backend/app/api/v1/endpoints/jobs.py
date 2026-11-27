@@ -2,12 +2,13 @@ from datetime import datetime
 
 from typing import Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Path, Query, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Path, Query, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db
-from app.modules.auth.model import AuthUser
-from app.modules.auth.dependencies import get_current_user
+from app.modules.auth.exceptions import ForbiddenError
+from app.modules.auth.model import AuthUser, UserRole
+from app.modules.auth.dependencies import get_current_user, get_optional_user
 from app.modules.jobs.chat import JobChat
 from app.modules.jobs.assist import JobAssistService
 from app.modules.jobs.dependencies import (
@@ -69,12 +70,22 @@ def create_job(
 @router.post("/assist", response_model=AssistJobResponse)
 def assist_job(
     payload: AssistJobRequest,
-    user: AuthUser = Depends(current_customer),
+    request: Request,
+    user: AuthUser | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
     service: JobAssistService = Depends(get_job_assist_service),
 ) -> AssistJobResponse:
-    """A first draft of the job form from the customer's own words: Claude when configured, keywords otherwise."""
-    return service.assist(db, user, payload.text)
+    """A first draft of the job form from the customer's own words: Claude when configured, keywords otherwise.
+    Guests can try it too (they log in only to post), with a smaller hourly allowance per network address."""
+    if user is not None and user.role != UserRole.CUSTOMER:
+        raise ForbiddenError
+    return service.assist(db, user, payload.text, guest_key=None if user else client_address(request))
+
+
+def client_address(request: Request) -> str:
+    """The visitor's address: the first X-Forwarded-For hop (the app sits behind proxies), else the socket peer."""
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
 
 
 @router.get("/mine", response_model=list[JobResponse])

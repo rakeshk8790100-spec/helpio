@@ -49,12 +49,12 @@ const useLanding = (): LandingLayoutProps => {
     popular: {
       items: data.popular,
       onBook: (s) => postJob({ describe: s.name }),
-      onSeeAll: () => navigate(RouterKeys.SEARCH),
+      onSeeAll: () => navigate(RouterKeys.SERVICES),
     },
     categories: {
       items: data.categories,
       onSelect: (c) => navigate(toPath(RouterKeys.CATEGORY, { id: c.id })),
-      onMore: () => navigate(RouterKeys.SEARCH),
+      onMore: () => navigate(RouterKeys.SERVICES),
     },
 
     earnings: {

@@ -9,7 +9,9 @@ const RequestSheet = (r: RequestSheetProps) => (
   <Drawer open={r.open} onClose={r.onClose} placement="bottom" height="auto" title={`Ask ${r.providerName} for a quote`} destroyOnHidden>
     <div className="flex flex-col gap-4">
       <div className="text-sm text-slate-600">
-        Send one of your posted jobs. {r.providerName} sees it first and replies with a price. You pay only after you accept.
+        {r.onLogIn
+          ? `Describe your job and ${r.providerName} sees it first, then replies with a price. You log in only when you post, and pay only after you accept.`
+          : `Send one of your posted jobs. ${r.providerName} sees it first and replies with a price. You pay only after you accept.`}
       </div>
       {r.jobs.status === 'loading' && <Skeleton active paragraph={{ rows: 2 }} />}
       {r.jobs.status === 'error' && <AlertBanner message={r.jobs.message} onRetry={r.jobs.onRetry} />}
@@ -54,9 +56,14 @@ const RequestSheet = (r: RequestSheetProps) => (
           Send request
         </Button>
       )}
-      <Button size="large" block icon={<FilePlus size={16} />} onClick={r.onPostNew}>
+      <Button type={r.onLogIn ? 'primary' : 'default'} size="large" block icon={<FilePlus size={16} />} onClick={r.onPostNew}>
         Post a new job for {r.providerName}
       </Button>
+      {r.onLogIn && (
+        <Button type="link" onClick={r.onLogIn} className="!self-center !font-semibold">
+          Already posted one? Log in to send it
+        </Button>
+      )}
     </div>
   </Drawer>
 );

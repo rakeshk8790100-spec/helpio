@@ -82,6 +82,10 @@ export const APIS = {
     NEARBY_DETAIL: '/jobs/nearby/{{id}}',
     PROVIDER_MINE: '/jobs/provider/mine',
   },
+  GEO: {
+    /** A point → pincode and area (public) */
+    REVERSE: '/geo/reverse',
+  },
   NOTIFICATIONS: {
     LIST: '/notifications',
     UNREAD_COUNT: '/notifications/unread-count',

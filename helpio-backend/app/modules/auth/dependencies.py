@@ -31,6 +31,15 @@ def get_current_user(
     return service.authenticate(db, token)
 
 
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+    service: AuthService = Depends(get_auth_service),
+) -> AuthUser | None:
+    """Public endpoints that personalise when signed in: no header → None (a guest); a bad or expired token still 401s."""
+    return service.authenticate(db, credentials.credentials) if credentials else None
+
+
 def require_role(*roles: UserRole) -> Callable[[AuthUser], AuthUser]:
     """`Depends(require_role(UserRole.PROVIDER))` → the signed-in user, or 403 for other roles."""
 
